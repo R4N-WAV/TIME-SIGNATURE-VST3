@@ -58,6 +58,21 @@ static void bmp(const char *path, HWND w, int width, int height) {
     DeleteDC(mem);
     ReleaseDC(w, dc);
 }
+static HMODULE ringo = nullptr;
+static const char *stage = "start";
+static LONG WINAPI crashed(EXCEPTION_POINTERS *e) {
+    auto at = (uintptr_t)e->ExceptionRecord->ExceptionAddress;
+    HMODULE mod = nullptr;
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                       (LPCWSTR)at, &mod);
+    wchar_t name[MAX_PATH] = L"?";
+    if (mod)
+        GetModuleFileNameW(mod, name, MAX_PATH);
+    printf("CRASH during '%s': code 0x%08lx at %ls+0x%llx (Ringo base %p)\n", stage, e->ExceptionRecord->ExceptionCode,
+           name, (unsigned long long)(at - (uintptr_t)mod), (void *)ringo);
+    fflush(stdout);
+    return EXCEPTION_EXECUTE_HANDLER;
+}
 static void pump() {
     MSG msg;
     for (int count = 0; count < 64 && PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE); ++count) {
@@ -73,8 +88,10 @@ int main(int argc, char **argv) {
     if (argc > 1) {
         path.assign(argv[1], argv[1] + strlen(argv[1]));
     }
+    SetUnhandledExceptionFilter(crashed);
     auto h = LoadLibraryW(path.c_str());
     CHECK(h);
+    ringo = h;
     wchar_t loaded[MAX_PATH];
     GetModuleFileNameW(h, loaded, MAX_PATH);
     printf("Loaded %ls\n", loaded);
@@ -315,6 +332,8 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 3; ++i)
         click(136, 20);
     CHECK(std::abs(P(OutN) - 3. / 31) < 1e-8 && P(Character) < .5);
+    stage = "char in";
+    puts("- char in");
     // One click on CHAR IN from the Rhythm bank switches Character on.
     double before[25];
     for (int j = 0; j < 25; ++j)
@@ -327,6 +346,8 @@ int main(int argc, char **argv) {
     CHECK(P(Character) > .5);
     click(889, 371);
     CHECK(P(Character) < .5);
+    stage = "process then first paint";
+    puts("- process then first paint");
     // Pumping the 7/8 audio would need the processor; values are enough for the editor.
     CHECK(!c->setActive(true));
     CHECK(!a->setProcessing(true));
@@ -366,13 +387,19 @@ int main(int argc, char **argv) {
         pump();
         Sleep(30);
     }
+    stage = "editor capture";
+    puts("- editor capture");
     bmp("editor.bmp", child, 960, 624);
     // Bar
+    stage = "bypass";
+    puts("- bypass");
     click(900, 20);
     CHECK(P(Bypass) > .9);
     bmp("bypass.bmp", child, 960, 624);
     click(900, 20);
     CHECK(P(Bypass) < .1);
+    stage = "rocker";
+    puts("- rocker");
     // TEMPO / BAR rocker: right half selects BAR, left half TEMPO.
     click(492, 372);
     CHECK(P(Fit) > .9);
@@ -393,6 +420,8 @@ int main(int argc, char **argv) {
     double seed = P(Seed);
     click(214, 274);
     CHECK(P(Seed) != seed);
+    stage = "knobs";
+    puts("- knobs");
     // Knobs: 250 px full travel on both axes, Shift fine, double-click reset, wheel.
     double sw = P(Swing);
     down(564, 516);
@@ -432,6 +461,8 @@ int main(int argc, char **argv) {
     chars(L"60");
     key(VK_RETURN);
     CHECK(std::abs(P(Gate) - .6) < 1e-9);
+    stage = "picker";
+    puts("- picker");
     // Meter picker: output common choice 7/8 in two clicks; Escape cancels without writes.
     click(626, 372);
     bmp("picker.bmp", child, 960, 624);
@@ -459,6 +490,8 @@ int main(int argc, char **argv) {
         click(px + 16 + 41, 50 + 36 + 30 + 12);
     }
     CHECK(std::abs(P(OutN) - 6. / 31) < 1e-9 && std::abs(P(OutD) - 7. / 31) < 1e-9);
+    stage = "character";
+    puts("- character");
     // Character bank with Character on.
     click(796, 395);
     click(889, 371);
@@ -476,11 +509,15 @@ int main(int argc, char **argv) {
         CHECK(P(Colour + i) > value);
     }
     click(796, 347);
+    stage = "browser";
+    puts("- browser");
     // Browser sheet
     click(300, 20);
     bmp("browser.bmp", child, 960, 624);
     key(VK_DOWN);
     key(VK_ESCAPE);
+    stage = "scaling";
+    puts("- scaling");
     // Host scaling
     IPlugViewContentScaleSupport *scaling = nullptr;
     CHECK(view->queryInterface(IPlugViewContentScaleSupport::iid, (void **)&scaling) == kResultOk);
