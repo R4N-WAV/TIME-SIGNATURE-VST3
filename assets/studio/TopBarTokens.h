@@ -1,0 +1,126 @@
+// GENERATED from tokens/top_bar.tokens.json by tools/gen_top_bar.py. Do not edit.
+// top_bar Silkscreen v1.4.0. Units: logical px at 100% host scale.
+#pragma once
+namespace four::ui::topbar {
+inline constexpr const char* kVersion = "1.4.0";
+inline constexpr float kBarHeight = 40.0f;
+inline constexpr float kPadX = 10.0f;
+inline constexpr float kItemGap = 6.0f;
+inline constexpr float kControlHeight = 26.0f;
+inline constexpr float kControlTop = 7.0f;
+inline constexpr float kCutAngleDeg = 75.0f;
+inline constexpr float kCutOffset = 7.0f;
+inline constexpr float kStroke = 1.0f;
+inline constexpr float kKeyPadX = 11.0f;
+inline constexpr float kKeyMinWidth = 28.0f;
+inline constexpr float kPairGap = 3.0f;
+inline constexpr float kIconSize = 14.0f;
+inline constexpr float kMarkHeight = 26.0f;
+inline constexpr float kMarkGapRight = 2.0f;
+inline constexpr float kNameGapX = 4.0f;
+inline constexpr float kSeparatorBox = 9.0f;
+inline constexpr float kSeparatorStroke = 1.4f;
+inline constexpr float kRuleInsetX = 10.0f;
+inline constexpr float kRuleThickness = 1.0f;
+inline constexpr float kPresetWidthFraction = 0.25f;
+inline constexpr float kPresetMaxWidth = 270.0f;
+inline constexpr float kPresetPadX = 16.0f;
+inline constexpr float kLedWidth = 9.0f;
+inline constexpr float kLedHeight = 5.0f;
+inline constexpr float kFocusOffset = 2.0f;
+inline constexpr float kScaleBelowWidth = 460.0f;
+inline constexpr float kPresetMinWidth = 150.0f;
+inline constexpr float kRowHeight = 40.0f;
+inline constexpr float kBreakPenalty = 24.0f;
+inline constexpr float kMinWindowWidth = 460.0f;
+inline constexpr float kMaxRows = 2.0f;
+namespace lightInk {
+inline constexpr const char* kUse = "dark plates (luminance <= 0.183 over the bar zone)";
+inline constexpr unsigned kInk = 0xFFFFFFFFu;  // ARGB
+inline constexpr const char* kMark = "brand.mark.4.white";
+inline constexpr const char* kLedOff = "rgba(0,0,0,0.45)";
+inline constexpr unsigned kLedOffArgb = 0x73000000u;
+inline constexpr const char* kPresetFill = "rgba(0,0,0,0.45)";
+inline constexpr unsigned kPresetFillArgb = 0x73000000u;
+inline constexpr const char* kGlassFill = "rgba(16,16,18,0.50)";
+inline constexpr unsigned kGlassFillArgb = 0x80101012u;
+inline constexpr const char* kGlassSheen = "rgba(255,255,255,0.06)";
+inline constexpr unsigned kGlassSheenArgb = 0x0FFFFFFFu;
+inline constexpr const char* kShadeTop = "rgba(0,0,0,0.10)";
+inline constexpr unsigned kShadeTopArgb = 0x1A000000u;
+inline constexpr const char* kShadeBottom = "rgba(0,0,0,0)";
+inline constexpr unsigned kShadeBottomArgb = 0x00000000u;
+inline constexpr const char* kTextShadow = "0 1px 1px rgba(0,0,0,0.35)";
+inline constexpr float kTextShadowX = 0.0f;
+inline constexpr float kTextShadowY = 1.0f;
+inline constexpr float kTextShadowBlur = 1.0f;
+inline constexpr unsigned kTextShadowArgb = 0x59000000u;
+}
+namespace darkInk {
+inline constexpr const char* kUse = "light plates (luminance >= 0.175 over the bar zone)";
+inline constexpr unsigned kInk = 0xFF000000u;  // ARGB
+inline constexpr const char* kMark = "brand.mark.4";
+inline constexpr const char* kLedOff = "rgba(0,0,0,0.25)";
+inline constexpr unsigned kLedOffArgb = 0x40000000u;
+inline constexpr const char* kPresetFill = "rgba(255,255,255,0.45)";
+inline constexpr unsigned kPresetFillArgb = 0x73FFFFFFu;
+inline constexpr const char* kGlassFill = "rgba(238,236,232,0.40)";
+inline constexpr unsigned kGlassFillArgb = 0x66EEECE8u;
+inline constexpr const char* kGlassSheen = "rgba(255,255,255,0.35)";
+inline constexpr unsigned kGlassSheenArgb = 0x59FFFFFFu;
+inline constexpr const char* kShadeTop = "rgba(255,255,255,0.10)";
+inline constexpr unsigned kShadeTopArgb = 0x1AFFFFFFu;
+inline constexpr const char* kShadeBottom = "rgba(255,255,255,0)";
+inline constexpr unsigned kShadeBottomArgb = 0x00FFFFFFu;
+inline constexpr const char* kTextShadow = "0 1px 0 rgba(255,255,255,0.35)";
+inline constexpr float kTextShadowX = 0.0f;
+inline constexpr float kTextShadowY = 1.0f;
+inline constexpr float kTextShadowBlur = 0.0f;
+inline constexpr unsigned kTextShadowArgb = 0x59FFFFFFu;
+}
+inline constexpr unsigned kLed = 0xFFFFB347u;  // ARGB
+inline constexpr float kLedGlowBlur = 5.0f;
+inline constexpr float kSeparatorOpacity = 0.35f;
+inline constexpr float kRuleOpacity = 0.45f;
+inline constexpr float kDisabledOpacity = 0.42f;
+inline constexpr float kHoverFillOpacity = 0.12f;
+inline constexpr float kPressedFillOpacity = 0.24f;
+inline constexpr float kFocusOpacity = 0.7f;
+inline constexpr float kGlassBlur = 8.0f;
+inline constexpr float kGlassSheenAngleDeg = 160.0f;
+inline constexpr float kGlassSheenStop = 0.4f;
+inline constexpr const char* kFontUiFamily = "Archivo Narrow";
+inline constexpr int kFontUiWeight = 600;
+inline constexpr float kFontUiSize = 11.5f;
+inline constexpr float kFontUiTrackingEm = 0.1f;
+inline constexpr bool kFontUiUpper = true;
+inline constexpr const char* kFontNameFamily = "Archivo Narrow";
+inline constexpr int kFontNameWeight = 600;
+inline constexpr float kFontNameSize = 14.0f;
+inline constexpr float kFontNameTrackingEm = 0.18f;
+inline constexpr bool kFontNameUpper = true;
+inline constexpr const char* kFontPresetFamily = "IBM Plex Mono";
+inline constexpr int kFontPresetWeight = 500;
+inline constexpr float kFontPresetSize = 13.0f;
+inline constexpr float kFontPresetTrackingEm = 0.0f;
+inline constexpr bool kFontPresetUpper = false;
+inline constexpr float kFontPresetArrowSize = 9.0f;
+inline constexpr float kFontPresetArrowOpacity = 0.7f;
+inline constexpr const char* kOrder[] = { "mark", "name", "separator", "prev", "next", "preset", "save", "revert", "separator", "a", "b", "copy", "paste", "spacer", "settings", "menu", "bypass" };
+inline constexpr int kOrderCount = 17;
+inline constexpr const char* kGroupItems[] = { "mark", "name", "prev", "next", "preset", "save", "revert", "a", "b", "copy", "paste", "settings", "menu", "bypass" };
+inline constexpr int kGroupItemsCount = 14;
+inline constexpr int kGroupOf[] = { 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6 };
+inline constexpr int kGroupCount = 7;
+inline constexpr const char* kPairs[] = { "prev", "next", "a", "b", "copy", "paste" };
+inline constexpr int kPairsCount = 6;
+inline constexpr const char* kLabelIds[] = { "a", "b", "copy", "paste", "prev", "next", "save", "revert", "settings", "menu", "presetArrow", "presetEdited", "bypass" };
+inline constexpr int kLabelIdsCount = 13;
+inline constexpr const char* kLabels[] = { "A", "B", "Copy", "Paste", "icon:chevron-left", "icon:chevron-right", "icon:disk", "icon:revert", "icon:gear", "icon:dots", "\342\226\274", " *", "Bypass" };
+inline constexpr int kLabelsCount = 13;
+inline constexpr float kPlateZoneHeight = 40.0f;
+inline constexpr float kPlateMinContrastWithInk = 4.5f;
+inline constexpr float kPlateCoverage = 0.95f;
+inline constexpr float kPlateMaxLuminanceForLightInk = 0.183f;
+inline constexpr float kPlateMinLuminanceForDarkInk = 0.175f;
+}  // namespace four::ui::topbar
