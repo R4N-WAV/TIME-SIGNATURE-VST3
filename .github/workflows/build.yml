@@ -1,0 +1,48 @@
+name: Build and test Ringo
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip make g++ g++-mingw-w64-x86-64-posix nsis
+      - uses: actions/checkout@v4
+      - run: bash tools/dependencies.sh
+      - run: make -j2 test measure installer host
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ringo-build
+          path: |
+            dist/*.exe
+            build/host.exe
+            build/Ringo.vst3
+  verify:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Ringo-build
+      - name: Install, check vendor and run the VST3 host on Windows
+        shell: pwsh
+        run: |
+          $setup = Get-Item dist/*-setup.exe
+          $result = Start-Process $setup.FullName -ArgumentList '/S' -PassThru -Wait
+          if ($result.ExitCode -ne 0) { throw "Installer failed" }
+          $dll = "$env:CommonProgramFiles\VST3\Ringo.vst3\Contents\x86_64-win\Ringo.vst3"
+          if ((Get-FileHash $dll).Hash -ne (Get-FileHash build/Ringo.vst3).Hash) { throw "Installed VST3 differs" }
+          if ((Get-Item $dll).VersionInfo.CompanyName -ne '4 Audio') { throw "Missing Windows vendor" }
+          Set-Location build
+          ./host.exe
+          if ($LASTEXITCODE -ne 0) { throw "VST3 host failed" }
+          $result = Start-Process "$env:ProgramFiles\4 Audio\Ringo\Uninstall.exe" -ArgumentList '/S' -PassThru -Wait
+          if ($result.ExitCode -ne 0 -or (Test-Path $dll)) { throw "Uninstall failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ringo-Windows-x64
+          path: dist/*.exe

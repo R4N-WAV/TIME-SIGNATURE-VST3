@@ -1,5 +1,5 @@
-2 RCDATA "../4-UI-KIT/juce/four_ui/fonts/ArchivoNarrow-SemiBold.ttf"
-3 RCDATA "../4-UI-KIT/juce/four_ui/fonts/IBMPlexMono-Medium.ttf"
+2 RCDATA "assets/fonts/ArchivoNarrow-SemiBold.ttf"
+3 RCDATA "assets/fonts/IBMPlexMono-Medium.ttf"
 4 RCDATA "assets/Expanded.ttf"
 5 RCDATA "assets/studio/face1.png"
 6 RCDATA "assets/studio/alternate.png"
@@ -12,3 +12,28 @@
 13 RCDATA "assets/studio/bar5.png"
 14 RCDATA "assets/studio/bar6.png"
 15 RCDATA "assets/studio/bar7.png"
+
+1 VERSIONINFO
+ FILEVERSION 1,0,0,2
+ PRODUCTVERSION 1,0,0,2
+ FILEOS 0x40004
+ FILETYPE 2
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "CompanyName", "4 Audio"
+   VALUE "FileDescription", "Ringo VST3 Effect"
+   VALUE "FileVersion", "1.0.0-beta.2"
+   VALUE "InternalName", "Ringo"
+   VALUE "OriginalFilename", "Ringo.vst3"
+   VALUE "ProductName", "Ringo"
+   VALUE "ProductVersion", "1.0.0-beta.2"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END

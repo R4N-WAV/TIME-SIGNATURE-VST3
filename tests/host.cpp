@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdio>
 #include <vector>
+#include <string_view>
 using namespace Steinberg;
 using namespace Steinberg::Vst;
 #define CHECK(x)                                                                                        \
@@ -30,6 +31,19 @@ int main() {
     CHECK(f && f->countClasses() == 1);
     PClassInfo info{};
     CHECK(!f->getClassInfo(0, &info));
+    PFactoryInfo factory{};
+    CHECK(f->getFactoryInfo(&factory) == kResultOk);
+    CHECK(std::string_view(factory.vendor) == "4 Audio");
+    IPluginFactory3 *metadata = nullptr;
+    CHECK(f->queryInterface(IPluginFactory3::iid, (void **)&metadata) == kResultOk);
+    PClassInfo2 ascii{};
+    PClassInfoW wide{};
+    CHECK(metadata->getClassInfo2(0, &ascii) == kResultOk);
+    CHECK(metadata->getClassInfoUnicode(0, &wide) == kResultOk);
+    CHECK(std::string_view(ascii.vendor) == "4 Audio" && std::u16string_view(wide.vendor) == u"4 Audio");
+    CHECK(std::string_view(info.category) == kVstAudioEffectClass);
+    CHECK(std::string_view(ascii.subCategories) == "Fx|Tools" && std::string_view(wide.subCategories) == "Fx|Tools");
+    metadata->release();
     printf("%s loaded\n", info.name);
     IComponent *c = nullptr;
     IAudioProcessor *a = nullptr;

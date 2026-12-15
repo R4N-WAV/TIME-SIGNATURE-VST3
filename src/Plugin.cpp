@@ -195,6 +195,8 @@ FUnknown *create(void *) { return static_cast<IComponent *>(new Plugin); }
 bool InitModule() { return true; }
 bool DeinitModule() { return true; }
 BEGIN_FACTORY("4 Audio", "", "", Steinberg::PFactoryInfo::kUnicode)
-DEF_CLASS2(INLINE_UID(0x34417564, 0x52696E67, 0xB12A41F3, 0xAB5D1901), PClassInfo::kManyInstances,
-           kVstAudioEffectClass, "Ringo", 0, "Fx|Tools", "1.0.0", kVstVersionString, ringo::create)
+    static const TUID cid = INLINE_UID(0x34417564, 0x52696E67, 0xB12A41F3, 0xAB5D1901);
+    static PClassInfo2 effect(cid, PClassInfo::kManyInstances, kVstAudioEffectClass, "Ringo", 0,
+                             "Fx|Tools", "4 Audio", "1.0.0-beta.2", kVstVersionString);
+    gPluginFactory->registerClass(&effect, ringo::create);
 END_FACTORY

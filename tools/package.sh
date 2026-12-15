@@ -1,6 +1,6 @@
 #!/bin/bash
 set -eu
-w=../work
+w=build
 grep -q '^PASS' "$w/hostlog"
 test "$w/hostlog" -nt "$w/Ringo.vst3"
 "$w/check" "$w/drums.raw"

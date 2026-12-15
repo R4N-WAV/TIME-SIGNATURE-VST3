@@ -1,8 +1,8 @@
 #!/bin/bash
 # Fetch the exact Steinberg source trees used for the Windows build.
 set -eu
-mkdir -p ../work
-cd ../work
+mkdir -p build
+cd build
 fetch() {
     if test -d "$3"; then
         echo "Using existing $3. Expected $2"
