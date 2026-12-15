@@ -33,7 +33,7 @@ plugin: $(OBJ) $(W)/Plugin.o $(W)/Editor.o $(W)/resources.o
 $(W)/resources.o: src/resources.rc src/Version.h $(ASSETS)
 	$(CROSS)windres --preprocessor=$(CROSS)gcc-posix --preprocessor-arg=-E --preprocessor-arg=-xc -Isrc -i $< -o $@
 host: $(OBJ) $(W)/obj/public.sdk/source/vst/hosting/parameterchanges.o $(W)/obj/public.sdk/source/common/memorystream.o
-	$(CCW) $(FLAGS) -Isrc -static tests/host.cpp $(filter %iids.o %funknown.o %memorystream.o %parameterchanges.o,$^) -o $(W)/host.exe -lole32 -lgdi32
+	$(CCW) $(FLAGS) -Isrc -static tests/host.cpp $(filter %iids.o %funknown.o %memorystream.o %parameterchanges.o,$^) -o $(W)/host.exe -lole32 -lgdi32 -lversion
 $(W)/Editor.o: src/Presets.h src/Layout.h assets/studio/BarLayout.h assets/studio/TopBarTokens.h assets/studio/PresetMenuTokens.h
 src/Layout.h assets/studio/face.json: tools/manifest.py
 	python3 tools/manifest.py
