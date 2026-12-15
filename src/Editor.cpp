@@ -20,6 +20,7 @@
 #include <shellapi.h>
 #include <commdlg.h>
 #include <algorithm>
+#include <cstdio>
 #include <functional>
 #include <map>
 #include <memory>
@@ -2424,8 +2425,21 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
     }
     tresult PLUGIN_API canResize() override { return kResultFalse; }
     tresult PLUGIN_API attached(void *parent, FIDString t) override {
-        if (!lib || !lib->ok)
+        if (!lib || !lib->ok) {
+            // Explain a refusal on stderr (no console in a real host, harmless there).
+            if (lib) {
+                fprintf(stderr, "Ringo editor: resources incomplete: mark %d narrow %d mono %d expanded %d", !!lib->mark,
+                        !!lib->narrow, !!lib->mono, !!lib->expanded);
+                for (int sc = 0; sc < 2; ++sc) {
+                    for (int k = 0; k < 3; ++k)
+                        fprintf(stderr, " face%d.%d %d", sc, k, lib->face[sc][k] ? lib->face[sc][k]->w : -1);
+                    for (int k = 0; k < 4; ++k)
+                        fprintf(stderr, " dial%d.%d %d", sc, k, lib->dial[sc][k] ? lib->dial[sc][k]->w : -1);
+                }
+                fprintf(stderr, "\n");
+            }
             return kResultFalse;
+        }
         if (!parent || hwnd || isPlatformTypeSupported(t) != kResultTrue)
             return kResultFalse;
         if (barGlass[0].empty())
