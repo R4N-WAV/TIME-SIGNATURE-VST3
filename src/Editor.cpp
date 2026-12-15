@@ -113,21 +113,25 @@ struct Library {
             if (collections[i]->GetFamilyCount() >= 1 && collections[i]->GetFamilies(1, fam, &found) == Gdiplus::Ok && found == 1)
                 *slots[i] = fam[0].Clone();
         }
-        for (int s = 0; s < 2; ++s) {
-            for (int k = 0; k < 3; ++k)
-                face[s][k] = decode((s ? kFaceBase2 : kFaceBase1) + k);
-            for (int k = 0; k < 4; ++k)
-                dial[s][k] = decode((s ? kDial2 : kDial1) + k);
-        }
         mark = decode(kMark);
         ok = mark && narrow && mono;
-        for (int s = 0; s < 2; ++s)
-            for (int k = 0; k < 3; ++k)
-                ok = ok && face[s][k] && face[s][k]->w == kWidth * (s + 1);
-        for (int s = 0; s < 2; ++s)
-            for (int k = 0; k < 4; ++k)
-                ok = ok && dial[s][k] && dial[s][k]->w == 11 * kDialTile * (s + 1);
     }
+    // Decode one render scale's face states and dial atlases on first use; the other scale stays packed.
+    bool ensure(int s) {
+        if (ready[s])
+            return true;
+        bool good = true;
+        for (int k = 0; k < 3; ++k) {
+            face[s][k] = decode((s ? kFaceBase2 : kFaceBase1) + k);
+            good = good && face[s][k] && face[s][k]->w == kWidth * (s + 1);
+        }
+        for (int k = 0; k < 4; ++k) {
+            dial[s][k] = decode((s ? kDial2 : kDial1) + k);
+            good = good && dial[s][k] && dial[s][k]->w == 11 * kDialTile * (s + 1);
+        }
+        return ready[s] = good;
+    }
+    bool ready[2]{};
     ~Library() {
         delete narrow;
         delete mono;
@@ -779,8 +783,8 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
         g.DrawRectangle(&pen, RectF(b.x - 2.5f, b.y - 2.5f, b.w + 4.f, b.h + 4.f));
     }
     // ------------------------------------------------------------ top bar (live, kit v1.4.0)
-    void buildGlass() {
-        for (int s = 0; s < 2; ++s) {
+    void buildGlass(int s) {
+        {
             auto &img = *lib->face[s][0];
             int W = img.w, H = kBarH * (s + 1);
             std::vector<float> c[3];
@@ -2405,6 +2409,13 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
         scale = f;
         R = scale > 1.01 ? 2 : 1;
         buffer.assign(size_t(kWidth * R) * kHeight * R, 0xFF000000u);
+        if (hwnd) {
+            if (!lib->ensure(R - 1))
+                R = 1; // fall back to the 1x set rather than draw nothing
+            if (barGlass[R - 1].empty())
+                buildGlass(R - 1);
+            buffer.assign(size_t(kWidth * R) * kHeight * R, 0xFF000000u);
+        }
         ViewRect r{0, 0, int32(std::lround(kWidth * scale)), int32(std::lround(kHeight * scale))};
         setRect(r);
         if (plugFrame)
@@ -2449,8 +2460,10 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
         }
         if (!parent || hwnd || isPlatformTypeSupported(t) != kResultTrue)
             return kResultFalse;
-        if (barGlass[0].empty())
-            buildGlass();
+        if (!lib->ensure(R - 1))
+            return kResultFalse;
+        if (barGlass[R - 1].empty())
+            buildGlass(R - 1);
         buffer.assign(size_t(kWidth * R) * kHeight * R, 0xFF000000u);
         WNDCLASSW wc{};
         wc.style = CS_DBLCLKS;
