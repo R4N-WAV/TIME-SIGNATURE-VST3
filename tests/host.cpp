@@ -41,7 +41,7 @@ static void bmp(const char *path, HWND w, int width, int height) {
     auto bm = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
     auto mem = CreateCompatibleDC(dc);
     auto old = SelectObject(mem, bm);
-    BitBlt(mem, 0, 0, width, height, dc, 0, 0, SRCCOPY);
+    SendMessageW(w, WM_PRINTCLIENT, (WPARAM)mem, PRF_CLIENT); // renders off-screen parts too
     GdiFlush();
     if (auto out = fopen(path, "wb")) {
         BITMAPFILEHEADER fh{};

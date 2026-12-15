@@ -82,7 +82,7 @@ struct Library {
     std::shared_ptr<Image> face[2][3], dial[2][4], mark;
     HANDLE fonts[3]{};
     ULONG_PTR gdip = 0;
-    Gdiplus::PrivateFontCollection *collection = nullptr;
+    Gdiplus::PrivateFontCollection *collections[3]{};
     Gdiplus::FontFamily *narrow = nullptr, *mono = nullptr, *expanded = nullptr;
     bool ok = false;
     Library() {
@@ -95,7 +95,9 @@ struct Library {
             return t;
         }();
         gdip = token;
-        collection = new Gdiplus::PrivateFontCollection;
+        // One private collection per embedded font: each holds exactly one family, so nothing depends on
+        // how GDI+ reports family names.
+        Gdiplus::FontFamily **slots[] = {&narrow, &mono, &expanded};
         for (int i = 0; i < 3; ++i) {
             auto r = FindResourceW(ghInst, MAKEINTRESOURCEW(kFontNarrow + i), RT_RCDATA);
             if (!r)
@@ -103,21 +105,13 @@ struct Library {
             auto data = LockResource(LoadResource(ghInst, r));
             DWORD size = SizeofResource(ghInst, r), n = 0;
             fonts[i] = AddFontMemResourceEx(data, size, nullptr, &n);
-            collection->AddMemoryFont(data, INT(size));
-        }
-        int count = collection->GetFamilyCount(), found = 0;
-        std::vector<Gdiplus::FontFamily> fam(size_t(std::max(count, 1)));
-        collection->GetFamilies(count, fam.data(), &found);
-        for (int i = 0; i < found; ++i) {
-            WCHAR name[LF_FACESIZE]{};
-            fam[i].GetFamilyName(name);
-            wstring s = name;
-            if (s.find(L"Narrow") != wstring::npos)
-                narrow = fam[i].Clone();
-            else if (s.find(L"Plex") != wstring::npos)
-                mono = fam[i].Clone();
-            else if (s.find(L"Archivo") != wstring::npos)
-                expanded = fam[i].Clone();
+            collections[i] = new Gdiplus::PrivateFontCollection;
+            if (collections[i]->AddMemoryFont(data, INT(size)) != Gdiplus::Ok)
+                continue;
+            int found = 0;
+            Gdiplus::FontFamily fam[1];
+            if (collections[i]->GetFamilyCount() >= 1 && collections[i]->GetFamilies(1, fam, &found) == Gdiplus::Ok && found == 1)
+                *slots[i] = fam[0].Clone();
         }
         for (int s = 0; s < 2; ++s) {
             for (int k = 0; k < 3; ++k)
@@ -138,7 +132,8 @@ struct Library {
         delete narrow;
         delete mono;
         delete expanded;
-        delete collection;
+        for (auto *c : collections)
+            delete c;
         for (auto f : fonts)
             if (f)
                 RemoveFontMemResourceEx(f);
@@ -1156,8 +1151,12 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             g.FillRectangle(&s, RectF(p.x + 2.f + k * .5f, p.y + 3.f + k * .5f, float(p.w), float(p.h)));
         }
         fill(g, p, argb(menu::darkInk::kFillArgb));
-        Gdiplus::LinearGradientBrush sheen(PointF(float(p.x), float(p.y)), PointF(p.x + p.w * .4f, p.y + p.h * .4f),
+        // Sheen from the upper left fading out at 40 % of the diagonal, clear beyond (no tiling).
+        Gdiplus::LinearGradientBrush sheen(PointF(float(p.x) - 1, float(p.y) - 1), PointF(float(p.x + p.w) + 1, float(p.y + p.h) + 1),
                                            Color(89, 255, 255, 255), Color(0, 255, 255, 255));
+        Color stops[] = {Color(89, 255, 255, 255), Color(0, 255, 255, 255), Color(0, 255, 255, 255)};
+        float at[] = {0.f, .4f, 1.f};
+        sheen.SetInterpolationColors(stops, at, 3);
         g.FillRectangle(&sheen, rf(p));
         Gdiplus::Pen edge(argb(kInk, menu::darkInk::kEdgeOpacity), 1);
         g.DrawRectangle(&edge, RectF(p.x + .5f, p.y + .5f, p.w - 1.f, p.h - 1.f));
@@ -1472,9 +1471,13 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
     void paint() {
         PAINTSTRUCT ps{};
         auto dc = BeginPaint(hwnd, &ps);
-        Box clip{int(std::floor(ps.rcPaint.left / scale)) - 1, int(std::floor(ps.rcPaint.top / scale)) - 1,
-                 int(std::ceil((ps.rcPaint.right - ps.rcPaint.left) / scale)) + 3,
-                 int(std::ceil((ps.rcPaint.bottom - ps.rcPaint.top) / scale)) + 3};
+        present(dc, ps.rcPaint);
+        EndPaint(hwnd, &ps);
+    }
+    void present(HDC dc, RECT area) {
+        Box clip{int(std::floor(area.left / scale)) - 1, int(std::floor(area.top / scale)) - 1,
+                 int(std::ceil((area.right - area.left) / scale)) + 3,
+                 int(std::ceil((area.bottom - area.top) / scale)) + 3};
         clip = clipBox(clip, {0, 0, kWidth, kHeight});
         // Overlays draw over everything, so repaint them whole when anything under them changes.
         if (overlay != Overlay::None && overlay != Overlay::Entry)
@@ -1495,7 +1498,6 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
                           int(dh * R / scale), buffer.data(), &bi, DIB_RGB_COLORS, SRCCOPY);
         }
         dirty = {};
-        EndPaint(hwnd, &ps);
     }
     // ------------------------------------------------------------ hit testing
     int faceTarget(int x, int y) const {
@@ -2018,6 +2020,11 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             return 0;
         case WM_ERASEBKGND:
             return 1;
+        case WM_PRINTCLIENT: { // full-size rendering into any DC (captures, hosts that print windows)
+            RECT all{0, 0, LONG(std::lround(kWidth * scale)), LONG(std::lround(kHeight * scale))};
+            present((HDC)a, all);
+            return 0;
+        }
         case WM_GETDLGCODE:
             return DLGC_WANTALLKEYS | DLGC_WANTCHARS | DLGC_WANTARROWS | DLGC_WANTTAB;
         case WM_TIMER:
