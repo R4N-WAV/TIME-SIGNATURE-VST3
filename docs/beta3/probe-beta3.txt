@@ -1,0 +1,22 @@
+# Ringo probe · 48 kHz · 120 BPM · input 4/4 · 12 s after latency · late = final 8 s
+latency 1152
+4/4 Tempo vs Bar                     full EXACT late EXACT lastDiff      -1 cuts 0/0 late 0/0  delta -3000.000 dB  rms +0.000 dB
+8/8 Tempo vs Bar                     full EXACT late EXACT lastDiff      -1 cuts 48/48 late 32/32  delta -3000.000 dB  rms +0.000 dB
+7/8 Tempo vs Bar                     full diff  late diff  lastDiff  575999 cuts 48/42 late 32/28  delta +2.545 dB  rms +0.561 dB
+8/12 Tempo vs Bar                    full diff  late diff  lastDiff  575998 cuts 72/48 late 48/32  delta +1.685 dB  rms -0.073 dB
+7/8 Tempo Auto vs 3+2+2              full diff  late diff  lastDiff  575999 cuts 48/48 late 32/32  delta -11.547 dB  rms -0.941 dB
+7/8 Tempo Auto vs 2+3+2              full diff  late diff  lastDiff  575999 cuts 48/48 late 32/32  delta -12.573 dB  rms -0.509 dB
+7/8 Bar Auto vs 3+2+2                full diff  late diff  lastDiff  562285 cuts 42/42 late 28/28  delta -12.742 dB  rms -0.657 dB
+7/8 Bar Auto vs 2+3+2                full diff  late diff  lastDiff  562285 cuts 42/42 late 28/28  delta -13.861 dB  rms -0.393 dB
+7/8 Tempo swing+80 Auto vs 3+2+2     full diff  late diff  lastDiff  575999 cuts 48/48 late 32/32  delta -3.146 dB  rms -0.515 dB
+4/4 V25 seed 7920 vs 15839           full diff  late diff  lastDiff  575998 cuts 24/24 late 16/16  delta -2.344 dB  rms -0.010 dB
+Init Evolve off vs on (V0)           full EXACT late EXACT lastDiff      -1 cuts 0/0 late 0/0  delta -3000.000 dB  rms +0.000 dB
+4/4 Chop 29% vs 47%                  full EXACT late EXACT lastDiff      -1 cuts 48/48 late 32/32  delta -3000.000 dB  rms +0.000 dB
+4/4 Chop 50% vs 75%                  full diff  late diff  lastDiff  569997 cuts 48/96 late 32/64  delta -174.893 dB  rms -0.000 dB
+Init vs Character 25/30/23/12        full diff  late diff  lastDiff  575999 cuts 0/0 late 0/0  delta -24.425 dB  rms +0.708 dB
+1/32 -> 32/32 Bar Chop 8x            cuts 12000 (12 s)
+colour   0%  H2 -274.84 dBc  H3 -162.82 dBc  H5 -162.73 dBc  fund change +0.000 dB
+colour  25%  H2 -289.95 dBc  H3  -51.68 dBc  H5  -89.51 dBc  fund change -0.085 dB
+colour  50%  H2 -290.03 dBc  H3  -37.66 dBc  H5  -67.48 dBc  fund change -0.165 dB
+colour  75%  H2 -289.88 dBc  H3  -29.16 dBc  H5  -54.08 dBc  fund change +0.060 dB
+colour 100%  H2 -289.30 dBc  H3  -23.43 dBc  H5  -44.94 dBc  fund change +0.947 dB

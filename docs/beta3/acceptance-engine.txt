@@ -1,0 +1,39 @@
+ok    7/8 Auto swing +80% boundaries [0,1.344,2,3.344,4,5.344,6,7] every cycle (err 5.1e-09)
+ok    7/8 3+2+2 swing pairs relative to each group start
+ok    smallest swung interval 0.570 of a nominal step
+ok    group masks: Auto 7/8 = 21, explicit 41/37, bits 15/16/31 validated
+ok    3/4 1+1+1 onsets [0,24000,48000]
+ok    44.1 kHz 127 BPM 7/8 bar markers [0,72921,145843,218764,291685,364606,437528]
+ok    1400 pulse markers over 200 bars stay within half a sample of the analytical clock (max 0.496)
+ok    4/4 → 7/8 Tempo period 1.750 s
+ok    4/4 → 7/8 Bar period 2.000 s
+ok    7/8 Tempo Auto vs 3+2+2 steady renders differ
+ok    Tempo strong vs weak attack contrast 4.31 dB (≥ 3)
+ok    7/8 Bar Auto vs 3+2+2 steady renders differ
+ok    Bar strong vs weak attack contrast 4.36 dB (≥ 3)
+ok    Regenerate from Init twice: seeds 7920 then 15839, V 25%, three distinct plans
+ok    seeds 7920 and 15839 at 25% replace different weak slots
+ok    1/4 → 1/4 reports ONE SOURCE instead of faking entropy
+ok    Evolve at V 50% changes the sounding plan (10 seeds over 10 cycles)
+ok    Lock holds every slot's source across 8 cycles
+ok    Evolve at Variation 0 is deterministic (editor discloses RAISE VARIATION)
+ok    neutral Init: float sample equality after latency on all six signals
+ok    bypass: float sample equality after latency on all six signals
+ok    Mix 0: float sample equality after latency on all six signals
+ok    Character knobs zero: float sample equality after latency on all six signals
+ok    anti-phase stays anti-phase and bounded with every stage at maximum
+ok    L=R stays mono, a left-only input never leaks to the right
+ok    Thickness 100% at 30 Hz +2.203 dB (model +2.20)
+ok    Clarity 100% at 30 Hz +0.001 dB (model +0.001)
+ok    Thickness 100% at 90 Hz +3.402 dB (model +3.40)
+ok    Clarity 100% at 90 Hz +0.004 dB (model +0.004)
+ok    Thickness 100% at 1000 Hz +0.275 dB (model +0.27)
+ok    Clarity 100% at 1000 Hz +0.294 dB (model +0.294)
+ok    Thickness 100% at 8000 Hz +0.061 dB (model +0.06)
+ok    Clarity 100% at 8000 Hz +2.807 dB (model +2.807)
+ok    Punch 100% on a 160 Hz decay: +5.33 dB over 0–10 ms, -0.49 dB over 50–100 ms (model +5.33/−0.49)
+ok    1/32 → 32/32 Bar 8×: 49157 logical cells, 12002 physical switches, 12000 markers, DENSE
+ok    logical cell count 49157 (expected 49152)
+ok    Gate 50% open duty 0.520 (target .52)
+
+PASS
