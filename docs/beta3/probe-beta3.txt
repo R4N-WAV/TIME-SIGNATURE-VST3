@@ -20,3 +20,4 @@ colour  25%  H2 -289.95 dBc  H3  -51.68 dBc  H5  -89.51 dBc  fund change -0.085 
 colour  50%  H2 -290.03 dBc  H3  -37.66 dBc  H5  -67.48 dBc  fund change -0.165 dB
 colour  75%  H2 -289.88 dBc  H3  -29.16 dBc  H5  -54.08 dBc  fund change +0.060 dB
 colour 100%  H2 -289.30 dBc  H3  -23.43 dBc  H5  -44.94 dBc  fund change +0.947 dB
+alias 17984 Hz -6 dBFS Colour 100%: worst in-band line -123.83 dBFS at 6336 Hz

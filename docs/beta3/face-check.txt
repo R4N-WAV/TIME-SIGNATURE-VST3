@@ -1,0 +1,37 @@
+manifest: Layout.h and face.json agree, 33 elements
+--- face-base.png
+Face check: Ringo  (face-base.png)
+  ok   F1 bar-zone contrast: 100.0 % of pixels pass (dark ink, need 95 %); 95th-percentile contrast 13.4:1
+  ok   F2 bar zone clear: 0.00 % edge pixels (max 0.4 %)
+  ok   F3 plate reaches the top: bar zone vs declared plate colour #c7c1b5: ΔE 2.4 (max 12)
+  ok   F4 window size: 960 x 624 (min 460 wide; with a 1-row bar at least 240 tall)
+  ok   F5 panel typography: 82 texts checked
+  ok   F6 print rule: all texts are print or display
+  ok   F7 render declarations: wear level 1, pipeline blender-4.3.0 Cycles (tools/studio.py), light panel PASS
+  ok   F8 no clipping: 33 elements whole, inside the window and clear of the bar zone
+  ok   F9 proportion: margins 12/12, top/bottom 8/12, gaps []
+PASS
+--- face-lit.png
+Face check: Ringo  (face-lit.png)
+  ok   F1 bar-zone contrast: 100.0 % of pixels pass (dark ink, need 95 %); 95th-percentile contrast 13.4:1
+  ok   F2 bar zone clear: 0.00 % edge pixels (max 0.4 %)
+  ok   F3 plate reaches the top: bar zone vs declared plate colour #c7c1b5: ΔE 2.4 (max 12)
+  ok   F4 window size: 960 x 624 (min 460 wide; with a 1-row bar at least 240 tall)
+  ok   F5 panel typography: 82 texts checked
+  ok   F6 print rule: all texts are print or display
+  ok   F7 render declarations: wear level 1, pipeline blender-4.3.0 Cycles (tools/studio.py), light panel PASS
+  ok   F8 no clipping: 33 elements whole, inside the window and clear of the bar zone
+  ok   F9 proportion: margins 12/12, top/bottom 8/12, gaps []
+PASS
+--- face-char.png
+Face check: Ringo  (face-char.png)
+  ok   F1 bar-zone contrast: 100.0 % of pixels pass (dark ink, need 95 %); 95th-percentile contrast 13.4:1
+  ok   F2 bar zone clear: 0.00 % edge pixels (max 0.4 %)
+  ok   F3 plate reaches the top: bar zone vs declared plate colour #c7c1b5: ΔE 2.4 (max 12)
+  ok   F4 window size: 960 x 624 (min 460 wide; with a 1-row bar at least 240 tall)
+  ok   F5 panel typography: 82 texts checked
+  ok   F6 print rule: all texts are print or display
+  ok   F7 render declarations: wear level 1, pipeline blender-4.3.0 Cycles (tools/studio.py), light panel PASS
+  ok   F8 no clipping: 33 elements whole, inside the window and clear of the bar zone
+  ok   F9 proportion: margins 12/12, top/bottom 8/12, gaps []
+PASS

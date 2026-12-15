@@ -1,0 +1,8 @@
+First bar absolute difference sum after reset: 5431.32 (4 identical runs)
+8/12 Tempo ticks: 144
+8/12 Bar ticks: 96
+4/4 peak 0.93277 RMS 0.12425 max step 1.12591 max step at marker 0.00000 median 37.40us p95 47.26us p99 59.28us p99.9 84.27us max 121.39us (budget 10667us)
+7/8 peak 1.00000 RMS 0.11703 max step 1.64132 max step at marker 0.72390 median 89.63us p95 109.80us p99 127.64us p99.9 156.90us max 238.09us (budget 10667us)
+11/8 char peak 1.00000 RMS 0.13407 max step 1.52735 max step at marker 0.29396 median 409.49us p95 476.08us p99 513.75us p99.9 733.87us max 822.94us (budget 10667us)
+8/12 peak 1.00000 RMS 0.12385 max step 1.64041 max step at marker 0.72390 median 89.36us p95 106.59us p99 122.03us p99.9 135.27us max 145.23us (budget 10667us)
+13/8 char peak 0.57059 RMS 0.06664 max step 0.79161 max step at marker 0.29473 median 391.18us p95 493.69us p99 574.57us p99.9 861.95us max 1172.18us (budget 10667us)

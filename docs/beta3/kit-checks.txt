@@ -1,0 +1,18 @@
+== node reference/top_bar/fitcheck.js
+all fit: 12 widths x 10 names x 2 inks
+== node reference/preset_menu/fitcheck.js
+all fit: 11 windows x 2 inks
+== node reference/controls/behaviour_test.js
+PASS
+== node reference/typography/fitcheck.js
+PASS
+== python3 tools/face_check_test.py
+PASS
+== tools/light_panel/run.sh
+exposure: GREY 18 = 119.4 (target 118 +/- 3)  ok
+PASS
+== tools/light_panel/blender_run.sh (bpy 4.3.0)
+exposure: GREY 18 = 118.0 (target 118 +/- 3)  ok
+PASS
+== print_check
+PASS

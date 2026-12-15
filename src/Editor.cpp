@@ -710,7 +710,7 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
                    fmt(L"%.3f s", seconds) + L"  ·  SAME LENGTH · TRY 7/8";
         wstring right;
         auto add = [&](const wchar_t *s) {
-            if (right.size() < 34)
+            if (right.size() < 40)
                 right += (right.empty() ? L"" : L"  ") + wstring(s);
         };
         bool charOn = v[Character] >= .5;
@@ -741,8 +741,8 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             line = message;
         else if (show >= 0)
             line = name(show) + L"  " + valueText(show, v[show]) + L"   · DOUBLE-CLICK HERE TO TYPE";
-        text(g, line, small, 146, 212, 16, hot, .02f, 0, 470);
-        text(g, right, small, 814, 212, 16, dim, .02f, 2, 200);
+        text(g, line, small, 146, 212, 16, hot, .02f, 0, 420);
+        text(g, right, small, 814, 212, 16, dim, .02f, 2, 250);
         // Meters
         for (int j = 0; j < 2; j++) {
             int mx = j ? 876 : 84;

@@ -1,0 +1,6 @@
+44100 Hz latency 1058 null, overlap, stereo and 28 grid events OK
+48000 Hz latency 1152 null, overlap, stereo and 28 grid events OK
+88200 Hz latency 2117 null, overlap, stereo and 28 grid events OK
+96000 Hz latency 2304 null, overlap, stereo and 28 grid events OK
+192000 Hz latency 4608 null, overlap, stereo and 28 grid events OK
+60s DSP wall time 2.15566 s, checksum 189365
