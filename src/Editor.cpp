@@ -85,8 +85,15 @@ struct Library {
     Gdiplus::FontFamily *narrow = nullptr, *mono = nullptr, *expanded = nullptr;
     bool ok = false;
     Library() {
-        Gdiplus::GdiplusStartupInput startup;
-        Gdiplus::GdiplusStartup(&gdip, &startup, nullptr);
+        // GDI+ stays started for the module's lifetime: the C++ wrapper caches StringFormat objects in
+        // statics that would dangle after a shutdown and restart when the editor is reopened.
+        static ULONG_PTR token = [] {
+            ULONG_PTR t = 0;
+            Gdiplus::GdiplusStartupInput startup;
+            Gdiplus::GdiplusStartup(&t, &startup, nullptr);
+            return t;
+        }();
+        gdip = token;
         collection = new Gdiplus::PrivateFontCollection;
         for (int i = 0; i < 3; ++i) {
             auto r = FindResourceW(ghInst, MAKEINTRESOURCEW(kFontNarrow + i), RT_RCDATA);
@@ -141,8 +148,6 @@ struct Library {
             for (auto &f : s)
                 f.reset();
         mark.reset();
-        if (gdip)
-            Gdiplus::GdiplusShutdown(gdip);
     }
     static std::shared_ptr<Library> get() {
         static std::weak_ptr<Library> shared;
@@ -547,11 +552,17 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             }
         }
     }
-    Gdiplus::Font font(Gdiplus::FontFamily *f, float px, int style = Gdiplus::FontStyleRegular) {
-        return Gdiplus::Font(f, px, style, Gdiplus::UnitPixel);
+    struct TFont {
+        Gdiplus::Font f;
+        float ascent; // cell ascent as a fraction of the em
+    };
+    TFont font(Gdiplus::FontFamily *f, float px, int style = Gdiplus::FontStyleRegular) {
+        float em = float(f->GetEmHeight(style));
+        return TFont{Gdiplus::Font(f, px, style, Gdiplus::UnitPixel), em > 0 ? f->GetCellAscent(style) / em : .9f};
     }
     // Letter-spaced text (GDI+ has no tracking). align: 0 left, 1 centre, 2 right.
-    float textWidth(Gdiplus::Graphics &g, const wstring &s, Gdiplus::Font &f, float track) {
+    float textWidth(Gdiplus::Graphics &g, const wstring &s, TFont &tf, float track) {
+        Gdiplus::Font &f = tf.f;
         Gdiplus::StringFormat sf(Gdiplus::StringFormat::GenericTypographic());
         sf.SetFormatFlags(sf.GetFormatFlags() | Gdiplus::StringFormatFlagsMeasureTrailingSpaces);
         float w = 0;
@@ -562,23 +573,21 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
         }
         return w;
     }
-    void text(Gdiplus::Graphics &g, const wstring &s, Gdiplus::Font &f, float x, float y, float h, Color c,
+    void text(Gdiplus::Graphics &g, const wstring &s, TFont &tf, float x, float y, float h, Color c,
               float track = 0, int align = 0, float maxw = 1e9f) {
+        Gdiplus::Font &f = tf.f;
         Gdiplus::StringFormat sf(Gdiplus::StringFormat::GenericTypographic());
         sf.SetFormatFlags(sf.GetFormatFlags() | Gdiplus::StringFormatFlagsMeasureTrailingSpaces);
         wstring t = s;
-        float w = textWidth(g, t, f, track);
+        float w = textWidth(g, t, tf, track);
         while (w > maxw && t.size() > 1) {
             t.pop_back();
-            w = textWidth(g, t + L"…", f, track);
+            w = textWidth(g, t + L"…", tf, track);
             if (w <= maxw)
                 t += L"…";
         }
         float px = align == 1 ? x - w / 2 : align == 2 ? x - w : x;
-        Gdiplus::FontFamily fam;
-        f.GetFamily(&fam);
-        float em = float(fam.GetEmHeight(f.GetStyle()));
-        float asc = f.GetSize() * fam.GetCellAscent(f.GetStyle()) / em;
+        float asc = f.GetSize() * tf.ascent;
         float cap = f.GetSize() * .70f;
         float py = y + (h - cap) / 2 - (asc - cap);
         Gdiplus::SolidBrush b(c);
