@@ -1,51 +1,73 @@
 # Ringo · 4 Audio
 
-Windows x64 VST3 rhythmic processor, 1.0.0-beta.2 development build. The Windows binary has been exercised in a custom SDK host under Wine. The approved Concept 02 face was modeled in Blender and rendered in Cycles. Musical evaluation and FL Studio 25 testing remain open.
+Windows x64 VST3 rhythmic processor, **1.0.0-beta.3** (numeric 1.0.0.3). Ringo re-cuts a drum loop into a new
+meter in real time: choose an output signature, hear where the downbeat moved, change the grouping by ear, audition
+a new pattern and add Character. Reported latency is 24 ms. Musical acceptance and FL Studio testing by the owner
+remain open; see [release notes](docs/RELEASE_NOTES.md) for what changed since beta.1 and beta.2.
 
-## 3D editor
+## First listen (two actions)
 
-The editor uses an orthographic Cycles render at 960 × 624. The shell, glass, keys, screws, raised caps, fluted grips and legends have their own geometry. The audio thread does no 3D rendering. The Windows editor selects among 121 rendered angles per knob. Changes between angles do not quantize the audio parameter. The waveform, LCD digits, lamp states and metering are live. Click Character to switch the four knobs and click again to enable processing.
-
-The optional review ZIP includes the editable scene in Studio/Ringo.blend. Editor.png and Character.png are captures of the VST3. The angled docs/Construction.png shows the housing with its displays off. Open the scene and select either the Editor or Construction camera to inspect it. The project uses 4 pixels per mm. Material wear is light. The Japanese legends describe meter transformation, input/output, rhythm, metronome switching and tone adjustment.
-
-## Installation and first listen
-
-1. Close the DAW. Extract the evaluation ZIP. Copy the **Ringo.vst3** folder with its Contents folder intact to `C:\Program Files\Common Files\VST3\`.
-2. In FL Studio 25, open Manage plugins and run Find installed plugins. Load Ringo as an effect on a drum loop aligned to the host tempo. Use a new test project first. The build is unsigned.
-3. Start at Init. Select **Seven Steps** with the preset browser. Listen for a new downbeat every seven eighths. At 120 BPM it returns every 1.75 seconds. Select **Bar** under the arrow for a cycle of 2 seconds instead.
-4. Toggle the two metronomes separately and together. Their downbeats should coincide without a level jump. The SET menu offers click printing when the host reports an offline render. Turn both clicks off for a real-time bounce.
-5. Try **Crooked Pocket**, **Eleven After Midnight** and **Heavy Hands**. Compare near-silent tails, hard kicks, wide stereo loops and sustained bass. Save, reopen and bounce twice from the same transport position.
-
-Comparison.wav contains an original synthesized drum test at 120 BPM rendered by the independent engine. At 0 seconds it is dry, at 4 seconds it changes to 7/8, and at 11 seconds it adds swing, subdivision, variation, shorter gates and Character. The clip ends at 18 seconds. The pattern and the Wine editor capture use different test signals.
+1. Load Ringo on a drum loop in a 4/4, 120 BPM project. Init is neutral: the output is the input, delayed by 24 ms.
+2. Click the **OUTPUT** display and pick **7/8**. The phrase now returns every **1.750 s**. Flip the **TEMPO / BAR**
+   rocker to **BAR** and it returns every **2.000 s** instead (seven pulses squeezed into the input bar).
+   The display line shows exactly that: `4/4 → 7/8 · 2+2+3 · 1.750 s · TEMPO`.
+3. Open the output picker again and choose **3+2+2**: the secondary accents move. Click **REGENERATE** for a new
+   pattern; the display says how many slots changed. Click **CHAR IN** (orange key) to hear Character from either bank.
 
 ## Controls
 
-* Sync follows host meter when available. Host tempo always drives scheduling, with 120 BPM fallback. Choosing input manually turns Sync off. Denominator d means 4/d quarter notes per pulse, including d=12.
-* Both signature menus offer 1–32. Set group starts on the output menu by checking the first beat of each group. For 2+2+3 in 7/8, start at 1, 3 and 5. The first beat is implicit. Auto restores the default. Click the arrow area to switch between Tempo and Bar.
-* Rhythm controls Swing, Chop, Variation and Gate. Chop selects 1, 2, 4 or 8 slices per output pulse. Variation sets substitution probability. Gate shortens tails. Drag vertically, hold Shift for precise control, use the wheel, double-click to reset or use the arrow keys after clicking.
-* Character switches the bank to Colour, Punch, Thickness and Clarity. Click Character again to enable or disable processing. Its small light shows the audio state. Returning to Rhythm keeps the sound. Character starts off.
-* Regenerate changes the pattern seed and introduces 25% variation if it was zero. Lock prevents regeneration and holds the current evolution seed. Evolve varies the sequence each output bar. It doesn't freeze the incoming sound.
-* Click the display to cycle Slice, Scope and Compare. Drag the Mix bar horizontally. Meters show recent signal peaks. The preset window supports Up, Down, Return and Escape. SAVE writes a local .ringo snapshot, SET opens one, UNDO restores the last preset. A/B and Copy/Paste are local to the open editor.
-* Reported latency is 24 ms rounded to the nearest sample. Allow at least a bar of lead-in for repeatable comparisons. In a fresh start the engine can only reference audio received so far. A seek clears history. Reported host loops are unwrapped to preserve independent output cycles. A host that does not report its loop range can cause reinitialization on wrap.
+* **INPUT / OUTPUT displays** open an in-plugin picker: ten common signatures commit in one click, an editable
+  `N/D` field takes any pair from 1/1 to 32/32 (nonbinary denominators such as 8/12 included), N±/D± steppers,
+  Return applies and Escape cancels without writing anything. The input picker shows Host Sync; a manual input
+  turns Sync off in the same edit. The output picker shows the beat cells, the resulting partition and ordered
+  partition presets (7/8: AUTO 2+2+3, 3+2+2, 2+3+2). Toggle cells to stage a custom grouping, Return applies.
+* **TEMPO / BAR** is the Fit parameter. Tempo keeps the written output pulse; Bar fits the output pulses into the
+  input bar. When both give the same length the display says **SAME LENGTH**.
+* **RHYTHM / CHARACTER** choose which four parameters the knobs edit. They never change the sound.
+  **CHAR IN** switches Character processing on or off in one click from either bank.
+* Knobs follow the 4 UI KIT control contract: 250 px drag for the full range on either axis (up or right
+  increases), Shift for ×0.1, double-click or Ctrl+click to reset, wheel 1 % per notch (Shift 0.1 %), keyboard
+  arrows/Page keys/Home, Return or a double-click on the value line in the display for typed entry, right-click for
+  the host's parameter menu. Swing has a 6 px detent at the centre. **Chop** is a four-position selector
+  (1×, 2×, 4×, 8×) on its original continuous host lane: host 25/50/75/100 % decode as 1×/2×/4×/8× exactly as in
+  earlier builds, the face writes the canonical stops 0, 1/3, 2/3 and 1.
+* **REGENERATE** picks a seed whose pattern really differs (and sets Variation to 25 % if it was zero).
+  **EVOLVE** changes the pattern every output cycle while Variation is above zero (clicking it at zero raises
+  Variation to 25 % in the same edit). **LOCK** holds the pattern that is sounding. **SYNC** follows the host meter.
+* The display: **VIEW** Slice (real joins), Scope (output) or Compare (time-aligned input and output); MIX;
+  a cycle ruler with group starts and live position; status flags such as DENSE, PRIMING, RAISE VARIATION, LOCKED.
+* The top bar and Browser sheet follow the 4 UI KIT: presets ◀ ▶, preset window (search, All/Factory/User/★,
+  categories, favourites, Save As, Rename, Delete, Show Folder; arrow keys audition without closing), Save, Revert,
+  A/B, Copy/Paste, settings (print clicks offline, preset folder), ⋯ (import .ringo, reset, version) and BYPASS.
+  User presets live in `Documents\4 Audio\Ringo\Presets`, favourites in `%APPDATA%\4 Audio\Ringo`.
 
 ## Build and test
 
-The source for the plugin, installer and tests lives here. R4N-LAUNCHER distributes published builds. The development build adds the 4 Audio vendor to both VST3 class records and Windows file properties. It keeps the original plugin ID and Fx|Tools classification.
-
-On Debian 13, run these commands from a clean checkout.
+On Debian 13 or Ubuntu 24.04, from a clean checkout:
 
 ```sh
-sudo apt-get install ca-certificates curl unzip make g++ g++-mingw-w64-x86-64-posix nsis
+sudo apt-get install ca-certificates curl unzip make g++ g++-mingw-w64-x86-64-posix nsis python3
 bash tools/dependencies.sh
 make -j2 test measure installer host
 ```
 
-The dependency script downloads pinned Steinberg SDK revisions into build/. The VST3 bundle is in build/package/ and the x64 installer is in dist/. GitHub Actions builds from this repository and tests the installer, file properties, plugin metadata, DSP, editor and uninstall on Windows. The Ringo-Windows-x64 artifact contains the installer after verification. This workflow does not publish releases.
+`make test` runs the original engine assertions (tests/engine.cpp), the beta.3 acceptance gates (tests/beta3.cpp)
+and the geometry manifest check. `make probe` reproduces every measurement in the engineering data pack (old and
+new numbers are in docs/beta3). The installer is `dist/Ringo-1.0.0-beta.3-win-x64-setup.exe`; it installs the
+standard bundle `Common Files\VST3\Ringo.vst3` and upgrades earlier builds in place. GitHub Actions builds on Linux,
+then installs on a Windows runner, checks file properties, runs `build/host.exe` against both the built and the
+installed binary (factory records, state, automation, editor interaction and captures at 100/125/150/200 %),
+runs Steinberg's official validator and uninstalls. Nothing is published.
 
-For a local editor test with Wine and an active display, run `(cd build && wine host.exe > hostlog)` and check for PASS. To create the optional review ZIP, install FFmpeg and zip, then run `bash tools/package.sh`. The Windows host executable also runs directly beside the Ringo.vst3 binary on Windows. See [engineering notes](docs/Engineering.md) for the original evaluation results.
+The version lives only in `src/Version.h`. Vendor **4 Audio**, category **Fx|Tools**, name **Ringo** and the class
+ID `34417564 52696E67 B12A41F3 AB5D1901` are unchanged.
 
-## Rebuilding the artwork
+## Artwork
 
-The checked-in assets in assets/studio suffice for a normal plugin build. To regenerate them, place [4-UI-KIT](https://github.com/R4N-WAV/4-UI-KIT) at commit `9bc5cc37a2886612ed10b9a6ea1c7f8dfdff5953` beside the checkout and use Blender 4.3.2 with Cycles, NumPy, SciPy and Pillow available to its Python interpreter, plus Node.js with Playwright and Chromium. Run `make studio` and then `make plugin host`. CHROME can specify a Chromium binary and THREADS controls Cycles CPU threads. The kit reference page supplies the toolbar states, mark, icons and measured control coordinates. Its font requests use the corresponding fonts bundled with four_ui. The native editor draws the active preset name.
-
-Run `python tests/layout.py` for the kit F8 and F9 checks on interactive bounds. Run `blender -b assets/studio/Ringo.blend --python-exit-code 1 -P tests/studio.py` to verify the saved scene. Run the host in the build directory and redirect its standard output to hostlog. The package script expects a successful hostlog newer than the plugin plus both raw captures.
+The face is an orthographic Cycles render (Blender 4.3, kit rig L1, which passes the kit's light panel check) at
+2× with 2× supersampling, delivered at 1× and 2×. All face text is printed in the render. Three states (base, lit
+keys and lamps, Character print) and 121 in-context frames per knob position are composited by the editor; the
+display, LCD digits and meters are live. Geometry has one source, `tools/manifest.py`, which generates
+`src/Layout.h` and `assets/studio/face.json`. To re-render: place 4-UI-KIT at 9bc5cc3 beside the checkout and run
+`BPY_PYTHON=<python with bpy 4.3 and numpy<2> bash tools/render.sh`; it finishes with `python3 tests/layout.py`,
+the kit's F1–F9 face check on every state.

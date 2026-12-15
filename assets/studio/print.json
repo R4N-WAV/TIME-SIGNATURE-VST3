@@ -1,0 +1,1002 @@
+[
+ {
+  "text": "拍子変換",
+  "x": 98,
+  "y": 61,
+  "size": 16,
+  "width": 63.7860698640527,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "入力  /  出力",
+  "x": 824,
+  "y": 61,
+  "size": 16,
+  "width": 93.28332463105174,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "メトロノーム切替",
+  "x": 130,
+  "y": 602,
+  "size": 13,
+  "width": 105.04705039075498,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "音色調整",
+  "x": 857,
+  "y": 602,
+  "size": 13,
+  "width": 51.23243932068983,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "IN",
+  "x": 84,
+  "y": 94,
+  "size": 11.5,
+  "width": 12.804928541183472,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "OUT",
+  "x": 876,
+  "y": 94,
+  "size": 11.5,
+  "width": 30.37182718515396,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "REGENERATE",
+  "x": 210,
+  "y": 274,
+  "size": 11.5,
+  "width": 102.3902280330658,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "LOCK",
+  "x": 386,
+  "y": 274,
+  "size": 11.5,
+  "width": 39.560203313827515,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "EVOLVE",
+  "x": 562,
+  "y": 274,
+  "size": 11.5,
+  "width": 58.13846564292908,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "SYNC",
+  "x": 738,
+  "y": 274,
+  "size": 11.5,
+  "width": 39.96321713924408,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "ringo",
+  "x": 116,
+  "y": 368,
+  "size": 46,
+  "width": 134.8807191848755,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "リズム",
+  "x": 82,
+  "y": 403,
+  "size": 14,
+  "width": 39.158300209082775,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "INPUT",
+  "x": 302,
+  "y": 333,
+  "size": 11.5,
+  "width": 44.156299352645874,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "OUTPUT",
+  "x": 626,
+  "y": 333,
+  "size": 11.5,
+  "width": 60.970194876194,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "TEMPO",
+  "x": 439,
+  "y": 333,
+  "size": 11.5,
+  "width": 52.33331713080406,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "BAR",
+  "x": 491,
+  "y": 333,
+  "size": 11.5,
+  "width": 29.237016439437866,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "RHYTHM",
+  "x": 798,
+  "y": 348,
+  "size": 11.5,
+  "width": 62.51862692832947,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "CHARACTER",
+  "x": 798,
+  "y": 396,
+  "size": 11.5,
+  "width": 70.05242595076561,
+  "family": "Archivo Narrow",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "CHAR",
+  "x": 888,
+  "y": 382,
+  "size": 11.5,
+  "width": 41.28893572092056,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "IN",
+  "x": 888,
+  "y": 398,
+  "size": 11.5,
+  "width": 12.804928541183472,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "SWING",
+  "x": 220,
+  "y": 441,
+  "size": 11.5,
+  "width": 48.56828534603119,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "legend"
+ },
+ {
+  "text": "−100",
+  "x": 169.3402614586637,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 25.23444151878357,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "+100",
+  "x": 270.6597385413363,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 25.23444151878357,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "CHOP",
+  "x": 392,
+  "y": 441,
+  "size": 11.5,
+  "width": 41.94649416208267,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "legend"
+ },
+ {
+  "text": "1×",
+  "x": 341.3402614586637,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 10.744589686393738,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "8×",
+  "x": 442.6597385413363,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 11.884632885456085,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "2×",
+  "x": 338.1982931825358,
+  "y": 463.7469967989626,
+  "size": 9.5,
+  "width": 11.672530472278595,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "4×",
+  "x": 445.8017068174642,
+  "y": 463.7469967989626,
+  "size": 9.5,
+  "width": 11.74323183298111,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "VARIATION",
+  "x": 564,
+  "y": 441,
+  "size": 11.5,
+  "width": 81.6309963464737,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "legend"
+ },
+ {
+  "text": "0",
+  "x": 513.3402614586637,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 5.620674133300781,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "100%",
+  "x": 614.6597385413363,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 28.433628916740417,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "GATE",
+  "x": 736,
+  "y": 441,
+  "size": 11.5,
+  "width": 39.65565782785416,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "legend"
+ },
+ {
+  "text": "0",
+  "x": 685.3402614586637,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 5.620674133300781,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "100%",
+  "x": 786.6597385413363,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 28.433628916740417,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "拍子変換",
+  "x": 98,
+  "y": 61,
+  "size": 16,
+  "width": 63.7860698640527,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "入力  /  出力",
+  "x": 824,
+  "y": 61,
+  "size": 16,
+  "width": 93.28332463105174,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "メトロノーム切替",
+  "x": 130,
+  "y": 602,
+  "size": 13,
+  "width": 105.04705039075498,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "音色調整",
+  "x": 857,
+  "y": 602,
+  "size": 13,
+  "width": 51.23243932068983,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "IN",
+  "x": 84,
+  "y": 94,
+  "size": 11.5,
+  "width": 12.804928541183472,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "OUT",
+  "x": 876,
+  "y": 94,
+  "size": 11.5,
+  "width": 30.37182718515396,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "REGENERATE",
+  "x": 210,
+  "y": 274,
+  "size": 11.5,
+  "width": 102.3902280330658,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "LOCK",
+  "x": 386,
+  "y": 274,
+  "size": 11.5,
+  "width": 39.560203313827515,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "EVOLVE",
+  "x": 562,
+  "y": 274,
+  "size": 11.5,
+  "width": 58.13846564292908,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "SYNC",
+  "x": 738,
+  "y": 274,
+  "size": 11.5,
+  "width": 39.96321713924408,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "ringo",
+  "x": 116,
+  "y": 368,
+  "size": 46,
+  "width": 134.8807191848755,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "リズム",
+  "x": 82,
+  "y": 403,
+  "size": 14,
+  "width": 39.158300209082775,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "INPUT",
+  "x": 302,
+  "y": 333,
+  "size": 11.5,
+  "width": 44.156299352645874,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "OUTPUT",
+  "x": 626,
+  "y": 333,
+  "size": 11.5,
+  "width": 60.970194876194,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "TEMPO",
+  "x": 439,
+  "y": 333,
+  "size": 11.5,
+  "width": 52.33331713080406,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "BAR",
+  "x": 491,
+  "y": 333,
+  "size": 11.5,
+  "width": 29.237016439437866,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "RHYTHM",
+  "x": 798,
+  "y": 348,
+  "size": 11.5,
+  "width": 62.51862692832947,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "CHARACTER",
+  "x": 798,
+  "y": 396,
+  "size": 11.5,
+  "width": 70.05242595076561,
+  "family": "Archivo Narrow",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "CHAR",
+  "x": 888,
+  "y": 382,
+  "size": 11.5,
+  "width": 41.28893572092056,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "IN",
+  "x": 888,
+  "y": 398,
+  "size": 11.5,
+  "width": 12.804928541183472,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "SWING",
+  "x": 220,
+  "y": 441,
+  "size": 11.5,
+  "width": 48.56828534603119,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "legend"
+ },
+ {
+  "text": "−100",
+  "x": 169.3402614586637,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 25.23444151878357,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "+100",
+  "x": 270.6597385413363,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 25.23444151878357,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "CHOP",
+  "x": 392,
+  "y": 441,
+  "size": 11.5,
+  "width": 41.94649416208267,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "legend"
+ },
+ {
+  "text": "1×",
+  "x": 341.3402614586637,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 10.744589686393738,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "8×",
+  "x": 442.6597385413363,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 11.884632885456085,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "2×",
+  "x": 338.1982931825358,
+  "y": 463.7469967989626,
+  "size": 9.5,
+  "width": 11.672530472278595,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "4×",
+  "x": 445.8017068174642,
+  "y": 463.7469967989626,
+  "size": 9.5,
+  "width": 11.74323183298111,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "VARIATION",
+  "x": 564,
+  "y": 441,
+  "size": 11.5,
+  "width": 81.6309963464737,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "legend"
+ },
+ {
+  "text": "0",
+  "x": 513.3402614586637,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 5.620674133300781,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "100%",
+  "x": 614.6597385413363,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 28.433628916740417,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "GATE",
+  "x": 736,
+  "y": 441,
+  "size": 11.5,
+  "width": 39.65565782785416,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "legend"
+ },
+ {
+  "text": "0",
+  "x": 685.3402614586637,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 5.620674133300781,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "100%",
+  "x": 786.6597385413363,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 28.433628916740417,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "拍子変換",
+  "x": 98,
+  "y": 61,
+  "size": 16,
+  "width": 63.7860698640527,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "入力  /  出力",
+  "x": 824,
+  "y": 61,
+  "size": 16,
+  "width": 93.28332463105174,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "メトロノーム切替",
+  "x": 130,
+  "y": 602,
+  "size": 13,
+  "width": 105.04705039075498,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "音色調整",
+  "x": 857,
+  "y": 602,
+  "size": 13,
+  "width": 51.23243932068983,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "IN",
+  "x": 84,
+  "y": 94,
+  "size": 11.5,
+  "width": 12.804928541183472,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "OUT",
+  "x": 876,
+  "y": 94,
+  "size": 11.5,
+  "width": 30.37182718515396,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "REGENERATE",
+  "x": 210,
+  "y": 274,
+  "size": 11.5,
+  "width": 102.3902280330658,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "LOCK",
+  "x": 386,
+  "y": 274,
+  "size": 11.5,
+  "width": 39.560203313827515,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "EVOLVE",
+  "x": 562,
+  "y": 274,
+  "size": 11.5,
+  "width": 58.13846564292908,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "SYNC",
+  "x": 738,
+  "y": 274,
+  "size": 11.5,
+  "width": 39.96321713924408,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "ringo",
+  "x": 116,
+  "y": 368,
+  "size": 46,
+  "width": 134.8807191848755,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "リズム",
+  "x": 82,
+  "y": 403,
+  "size": 14,
+  "width": 39.158300209082775,
+  "family": null,
+  "weight": null,
+  "group": "fixed"
+ },
+ {
+  "text": "INPUT",
+  "x": 302,
+  "y": 333,
+  "size": 11.5,
+  "width": 44.156299352645874,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "OUTPUT",
+  "x": 626,
+  "y": 333,
+  "size": 11.5,
+  "width": 60.970194876194,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "TEMPO",
+  "x": 439,
+  "y": 333,
+  "size": 11.5,
+  "width": 52.33331713080406,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "BAR",
+  "x": 491,
+  "y": 333,
+  "size": 11.5,
+  "width": 29.237016439437866,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "RHYTHM",
+  "x": 798,
+  "y": 348,
+  "size": 11.5,
+  "width": 62.51862692832947,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "CHARACTER",
+  "x": 798,
+  "y": 396,
+  "size": 11.5,
+  "width": 70.05242595076561,
+  "family": "Archivo Narrow",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "CHAR",
+  "x": 888,
+  "y": 382,
+  "size": 11.5,
+  "width": 41.28893572092056,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "IN",
+  "x": 888,
+  "y": 398,
+  "size": 11.5,
+  "width": 12.804928541183472,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "fixed"
+ },
+ {
+  "text": "COLOUR",
+  "x": 220,
+  "y": 441,
+  "size": 11.5,
+  "width": 62.52923494577408,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "legend"
+ },
+ {
+  "text": "0",
+  "x": 169.3402614586637,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 5.620674133300781,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "100%",
+  "x": 270.6597385413363,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 28.433628916740417,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "PUNCH",
+  "x": 392,
+  "y": 441,
+  "size": 11.5,
+  "width": 51.36819052696228,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "legend"
+ },
+ {
+  "text": "0",
+  "x": 341.3402614586637,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 5.620674133300781,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "100%",
+  "x": 442.6597385413363,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 28.433628916740417,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "THICKNESS",
+  "x": 564,
+  "y": 441,
+  "size": 11.5,
+  "width": 86.4566043317318,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "legend"
+ },
+ {
+  "text": "0",
+  "x": 513.3402614586637,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 5.620674133300781,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "100%",
+  "x": 614.6597385413363,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 28.433628916740417,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "CLARITY",
+  "x": 736,
+  "y": 441,
+  "size": 11.5,
+  "width": 63.28605943918228,
+  "family": "Archivo Expanded",
+  "weight": 600,
+  "group": "legend"
+ },
+ {
+  "text": "0",
+  "x": 685.3402614586637,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 5.620674133300781,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ },
+ {
+  "text": "100%",
+  "x": 786.6597385413363,
+  "y": 573.3045286655934,
+  "size": 9.5,
+  "width": 28.433628916740417,
+  "family": "Archivo Expanded",
+  "weight": 500,
+  "group": "legend"
+ }
+]

@@ -9,10 +9,16 @@ jobs:
     steps:
       - run: |
           apt-get update -qq
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip make g++ g++-mingw-w64-x86-64-posix nsis
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip make g++ g++-mingw-w64-x86-64-posix nsis python3
       - uses: actions/checkout@v4
       - run: bash tools/dependencies.sh
       - run: make -j2 test measure installer host
+      - name: Version surfaces agree
+        run: |
+          v=$(make -s version | cut -d' ' -f1)
+          test "$v" = 1.0.0-beta.3
+          test -f "dist/Ringo-$v-win-x64-setup.exe"
+          grep -q "$v" README.md
       - uses: actions/upload-artifact@v4
         with:
           name: Ringo-build
@@ -23,26 +29,66 @@ jobs:
   verify:
     needs: build
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: Ringo-build
-      - name: Install, check vendor and run the VST3 host on Windows
+      - name: Install, check vendor and run the VST3 host on the built and the installed binary
         shell: pwsh
         run: |
           $setup = Get-Item dist/*-setup.exe
+          "Installer: $($setup.Name)"
           $result = Start-Process $setup.FullName -ArgumentList '/S' -PassThru -Wait
           if ($result.ExitCode -ne 0) { throw "Installer failed" }
           $dll = "$env:CommonProgramFiles\VST3\Ringo.vst3\Contents\x86_64-win\Ringo.vst3"
-          if ((Get-FileHash $dll).Hash -ne (Get-FileHash build/Ringo.vst3).Hash) { throw "Installed VST3 differs" }
-          if ((Get-Item $dll).VersionInfo.CompanyName -ne '4 Audio') { throw "Missing Windows vendor" }
+          $hash = (Get-FileHash $dll).Hash
+          "Installed $dll SHA256 $hash"
+          if ($hash -ne (Get-FileHash build/Ringo.vst3).Hash) { throw "Installed VST3 differs" }
+          $vi = (Get-Item $dll).VersionInfo
+          "CompanyName=$($vi.CompanyName) ProductName=$($vi.ProductName) ProductVersion=$($vi.ProductVersion) FileVersion=$($vi.FileVersionRaw)"
+          if ($vi.CompanyName -ne '4 Audio' -or $vi.ProductVersion -ne '1.0.0-beta.3') { throw "Windows file properties" }
           Set-Location build
-          ./host.exe
-          if ($LASTEXITCODE -ne 0) { throw "VST3 host failed" }
+          ./host.exe | Tee-Object -FilePath host-built.log
+          if ($LASTEXITCODE -ne 0) { throw "VST3 host failed on the built binary" }
+          New-Item -ItemType Directory -Force captures | Out-Null
+          Move-Item *.bmp captures/
+          ./host.exe $dll | Tee-Object -FilePath host-installed.log
+          if ($LASTEXITCODE -ne 0) { throw "VST3 host failed on the installed binary" }
           $result = Start-Process "$env:ProgramFiles\4 Audio\Ringo\Uninstall.exe" -ArgumentList '/S' -PassThru -Wait
           if ($result.ExitCode -ne 0 -or (Test-Path $dll)) { throw "Uninstall failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Ringo-editor-captures
+          path: |
+            build/captures/*.bmp
+            build/*.log
       - uses: actions/upload-artifact@v4
         with:
           name: Ringo-Windows-x64
           path: dist/*.exe
+  validator:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Ringo-build
+      - name: Build the official Steinberg validator and run it on the bundle
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch v3.7.12_build_20 --recursive --shallow-submodules https://github.com/steinbergmedia/vst3sdk sdk
+          cmake -S sdk -B sdkbuild -DSMTG_ENABLE_VSTGUI_SUPPORT=OFF -DSMTG_ADD_VST3_PLUGINS_SAMPLES=OFF -DSMTG_ADD_VST3_HOSTING_SAMPLES=OFF
+          cmake --build sdkbuild --config Release --target validator
+          $validator = Get-ChildItem -Recurse sdkbuild -Filter validator.exe | Select-Object -First 1
+          New-Item -ItemType Directory -Force Ringo.vst3/Contents/x86_64-win | Out-Null
+          Copy-Item build/Ringo.vst3 Ringo.vst3/Contents/x86_64-win/Ringo.vst3
+          & $validator.FullName Ringo.vst3 2>&1 | Tee-Object -FilePath validator.log
+          if ($LASTEXITCODE -ne 0) { throw "validator reported failures" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Ringo-validator
+          path: validator.log

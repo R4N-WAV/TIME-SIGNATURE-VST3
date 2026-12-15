@@ -1,21 +1,26 @@
+#include "Version.h"
 2 RCDATA "assets/fonts/ArchivoNarrow-SemiBold.ttf"
 3 RCDATA "assets/fonts/IBMPlexMono-Medium.ttf"
 4 RCDATA "assets/Expanded.ttf"
-5 RCDATA "assets/studio/face1.png"
-6 RCDATA "assets/studio/alternate.png"
-7 RCDATA "assets/studio/dials.png"
-8 RCDATA "assets/studio/bar0.png"
-9 RCDATA "assets/studio/bar1.png"
-10 RCDATA "assets/studio/bar2.png"
-11 RCDATA "assets/studio/bar3.png"
-12 RCDATA "assets/studio/bar4.png"
-13 RCDATA "assets/studio/bar5.png"
-14 RCDATA "assets/studio/bar6.png"
-15 RCDATA "assets/studio/bar7.png"
+10 RCDATA "assets/studio/face-base.png"
+11 RCDATA "assets/studio/face-lit.png"
+12 RCDATA "assets/studio/face-char.png"
+13 RCDATA "assets/studio/face-base@2x.png"
+14 RCDATA "assets/studio/face-lit@2x.png"
+15 RCDATA "assets/studio/face-char@2x.png"
+20 RCDATA "assets/studio/dial0.png"
+21 RCDATA "assets/studio/dial1.png"
+22 RCDATA "assets/studio/dial2.png"
+23 RCDATA "assets/studio/dial3.png"
+24 RCDATA "assets/studio/dial0@2x.png"
+25 RCDATA "assets/studio/dial1@2x.png"
+26 RCDATA "assets/studio/dial2@2x.png"
+27 RCDATA "assets/studio/dial3@2x.png"
+30 RCDATA "assets/brand/4_black.png"
 
 1 VERSIONINFO
- FILEVERSION 1,0,0,2
- PRODUCTVERSION 1,0,0,2
+ FILEVERSION RINGO_VERSION_NUMERIC
+ PRODUCTVERSION RINGO_VERSION_NUMERIC
  FILEOS 0x40004
  FILETYPE 2
 BEGIN
@@ -25,11 +30,12 @@ BEGIN
   BEGIN
    VALUE "CompanyName", "4 Audio"
    VALUE "FileDescription", "Ringo VST3 Effect"
-   VALUE "FileVersion", "1.0.0-beta.2"
+   VALUE "FileVersion", RINGO_VERSION
    VALUE "InternalName", "Ringo"
+   VALUE "LegalCopyright", "Copyright 4 Audio"
    VALUE "OriginalFilename", "Ringo.vst3"
    VALUE "ProductName", "Ringo"
-   VALUE "ProductVersion", "1.0.0-beta.2"
+   VALUE "ProductVersion", RINGO_VERSION
   END
  END
  BLOCK "VarFileInfo"

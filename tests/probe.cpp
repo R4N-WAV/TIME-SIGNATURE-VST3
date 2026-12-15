@@ -244,4 +244,31 @@ int main(int argc, char **argv) {
                harmonic(r.l, 1000, 2), harmonic(r.l, 1000, 3), harmonic(r.l, 1000, 5),
                fundamentalDB(r.l, 1000) - fundamentalDB(ref.l, 1000));
     }
+    // Alias check (§6.3): coherent 17984 Hz sine at −6 dBFS peak, Colour 100 %, final 24000 samples,
+    // rectangular DFT magnitude 2|X|/N on a 2 Hz grid, 20 Hz…20 kHz excluding ±12 Hz around the carrier
+    // and its odd harmonics folded into band.
+    {
+        auto hot = [](int i) {
+            float v = float(std::pow(10., -6 / 20.) * std::sin(2 * M_PI * 17984. * i / FS));
+            return Frame{v, v};
+        };
+        Settings p = init;
+        p.character = true;
+        p.colour = 1;
+        p.punch = p.body = p.clarity = 0;
+        auto r = render(p, hot, 2);
+        size_t N = 24000, start = r.l.size() - N;
+        double worst = -400, worstHz = 0;
+        for (double f = 20; f <= 20000; f += 2) {
+            if (std::abs(f - 17984) <= 12)
+                continue;
+            std::complex<double> acc = 0, w = std::polar(1., -2 * M_PI * f / FS), z = 1;
+            for (size_t i = 0; i < N; ++i, z *= w)
+                acc += double(r.l[start + i]) * z;
+            double dbfs = 20 * std::log10(2 * std::abs(acc) / N + 1e-300);
+            if (dbfs > worst)
+                worst = dbfs, worstHz = f;
+        }
+        printf("alias 17984 Hz -6 dBFS Colour 100%%: worst in-band line %.2f dBFS at %.0f Hz\n", worst, worstHz);
+    }
 }

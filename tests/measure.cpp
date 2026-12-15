@@ -4,6 +4,8 @@
 #include <cassert>
 #include <iostream>
 #include <chrono>
+#include <algorithm>
+#include <vector>
 using namespace ringo;
 int main(int argc, char **argv) {
     Engine e;
@@ -45,17 +47,29 @@ int main(int argc, char **argv) {
         std::cout << "8/12 " << (fit ? "Bar" : "Tempo") << " ticks: " << ticks << "\n";
         assert(ticks == (fit ? 96 : 144));
     }
-    if (argc == 1)
-        return 0;
-    FILE *in = fopen(argv[1], "rb");
-    assert(in);
     std::vector<Frame> loop;
-    Frame v;
-    while (fread(&v, sizeof v, 1, in))
-        loop.push_back(v);
-    fclose(in);
+    if (argc > 1) {
+        FILE *in = fopen(argv[1], "rb");
+        assert(in);
+        Frame v;
+        while (fread(&v, sizeof v, 1, in))
+            loop.push_back(v);
+        fclose(in);
+    } else {
+        // No external loop: the synthetic drum loop of tests/engine.cpp, stereo-decorrelated.
+        for (int i = 0; i < 4 * 48000; ++i) {
+            int k = i / 12000 % 8;
+            double t = (i % 12000) / 48000.;
+            double z = randomize(i % 96000) / 2147483648. - 1;
+            float v = float(.15 * z * exp(-50 * t) +
+                            (k % 4 == 0 || k == 5 ? .71 * sin(340 * t + 9 * (1 - exp(-80 * t))) * exp(-13 * t)
+                             : k % 4 == 2         ? .44 * (z + sin(1070 * t)) * exp(-26 * t)
+                                                  : .06 * z * exp(-70 * t)));
+            loop.push_back({v, .8f * v});
+        }
+    }
     assert(loop.size() > 96000);
-    for (int preset = 0; preset < 4; ++preset) {
+    for (int preset = 0; preset < 5; ++preset) {
         p = {};
         if (preset)
             p.out = {7, 8};
@@ -66,6 +80,15 @@ int main(int argc, char **argv) {
             p.variation = .33;
             p.gate = .9;
             p.character = true;
+        }
+        if (preset == 4) { // worst normal case: dense meter, Character at maximum, all rhythm stages
+            p.out = {13, 8};
+            p.chop = 1;
+            p.swing = .4;
+            p.variation = .7;
+            p.gate = .5;
+            p.character = true;
+            p.colour = p.punch = p.body = p.clarity = 1;
         }
         if (preset == 3) {
             p.out = {8, 12};
@@ -99,9 +122,9 @@ int main(int argc, char **argv) {
                     .count());
         }
         std::sort(times.begin(), times.end());
-        printf("%d/%d peak %.5f RMS %.5f max step %.5f max step at marker %.5f median %.2fus p99 %.2fus "
-               "max %.2fus\n",
-               p.out.n, p.out.d, peak, sqrt(energy / (2000 * 1024)), step, edge, times[1000],
-               times[1980], times.back());
+        printf("%d/%d%s peak %.5f RMS %.5f max step %.5f max step at marker %.5f median %.2fus p95 %.2fus "
+               "p99 %.2fus p99.9 %.2fus max %.2fus (budget 10667us)\n",
+               p.out.n, p.out.d, p.character ? " char" : "", peak, sqrt(energy / (2000 * 1024)), step, edge,
+               times[1000], times[1900], times[1980], times[1998], times.back());
     }
 }

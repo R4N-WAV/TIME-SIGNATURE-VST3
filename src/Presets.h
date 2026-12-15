@@ -72,6 +72,31 @@ constexpr Recipe factory[] = {{L"Init", 4, 4, 0, 0, 0, 100},
                               {L"Warm Print", 4, 4, 0, 0, 0, 100, false, 38, 9, 25, 8},
                               {L"Drum Glue", 4, 4, 0, 0, 0, 100, false, 25, 30, 23, 12}};
 static_assert(std::size(factory) == 64);
+// Browser categories in bank order. Factory identities and order never change.
+constexpr const wchar_t *categories[] = {L"Meters", L"Odd time", L"Pockets", L"Machines", L"Phrases", L"Character"};
+constexpr int categoryStart[] = {0, 10, 24, 32, 48, 56, 64};
+inline int categoryOf(int n) {
+    for (int c = 0; c < 6; ++c)
+        if (n < categoryStart[c + 1])
+            return c;
+    return 5;
+}
+// User preset file: "RNGP", version 1, 25 doubles. Legacy .ringo files are the raw 200-byte snapshot.
+constexpr uint32_t kPresetMagic = 0x504e4752, kPresetVersion = 1;
+inline bool decodePreset(const unsigned char *data, size_t size, Values &out) {
+    Values v;
+    if (size == sizeof(Values))
+        std::memcpy(v.data(), data, sizeof v);
+    else if (size == 8 + sizeof(Values) && std::memcmp(data, &kPresetMagic, 4) == 0 &&
+             std::memcmp(data + 4, &kPresetVersion, 4) == 0)
+        std::memcpy(v.data(), data + 8, sizeof v);
+    else
+        return false;
+    if (!validValues(v))
+        return false;
+    out = v;
+    return true;
+}
 inline Values recipe(int n) {
     auto &f = factory[n];
     auto v = defaults();

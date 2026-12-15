@@ -1,8 +1,0 @@
-Ringo loaded
-State restored
-1ch loop wrap, in-place neutral and 7/8 passed, difference 27775.7
-2ch loop wrap, in-place neutral and 7/8 passed, difference 27775.7
-Parameter flush passed
-64 preset changes passed
-Editor and control changes passed
-PASS

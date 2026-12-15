@@ -4,11 +4,14 @@
 #include "pluginterfaces/vst/ivstprocesscontext.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "Engine.h"
+#include "Version.h"
 #include <atomic>
 #include <cstring>
+#include <string>
 namespace ringo {
 using namespace Steinberg;
 using namespace Steinberg::Vst;
+// The 25 parameter IDs are frozen. Never reorder.
 enum Id {
     InN,
     InD,
@@ -42,32 +45,33 @@ struct Spec {
     int low, high;
     double initial;
     int steps;
+    bool continuous; // interpolated between host points
 };
-constexpr Spec specs[] = {{STR16("Input numerator"), 1, 32, 4, 31},
-                          {STR16("Input denominator"), 1, 32, 4, 31},
-                          {STR16("Output numerator"), 1, 32, 4, 31},
-                          {STR16("Output denominator"), 1, 32, 4, 31},
-                          {STR16("Fit bar"), 0, 1, 0, 1},
-                          {STR16("Swing"), -100, 100, 0, 0},
-                          {STR16("Chop"), 0, 100, 0, 0},
-                          {STR16("Variation"), 0, 100, 0, 0},
-                          {STR16("Gate"), 0, 100, 100, 0},
-                          {STR16("Mix"), 0, 100, 100, 0},
-                          {STR16("Character"), 0, 1, 0, 1},
-                          {STR16("Colour"), 0, 100, 25, 0},
-                          {STR16("Punch"), 0, 100, 30, 0},
-                          {STR16("Thickness"), 0, 100, 23, 0},
-                          {STR16("Clarity"), 0, 100, 12, 0},
-                          {STR16("Pattern seed"), 0, 65535, 1, 65535},
-                          {STR16("Lock"), 0, 1, 0, 1},
-                          {STR16("Evolve"), 0, 1, 0, 1},
-                          {STR16("Sync"), 0, 1, 1, 1},
-                          {STR16("Input click"), 0, 1, 0, 1},
-                          {STR16("Output click"), 0, 1, 0, 1},
-                          {STR16("Bypass"), 0, 1, 0, 1},
-                          {STR16("Group mask 1"), 0, 65535, 0, 65535},
-                          {STR16("Group mask 2"), 0, 65535, 0, 65535},
-                          {STR16("Render clicks"), 0, 1, 0, 1}};
+constexpr Spec specs[] = {{STR16("Input numerator"), 1, 32, 4, 31, false},
+                          {STR16("Input denominator"), 1, 32, 4, 31, false},
+                          {STR16("Output numerator"), 1, 32, 4, 31, false},
+                          {STR16("Output denominator"), 1, 32, 4, 31, false},
+                          {STR16("Fit bar"), 0, 1, 0, 1, false},
+                          {STR16("Swing"), -100, 100, 0, 0, true},
+                          {STR16("Chop"), 0, 100, 0, 0, false},
+                          {STR16("Variation"), 0, 100, 0, 0, true},
+                          {STR16("Gate"), 0, 100, 100, 0, true},
+                          {STR16("Mix"), 0, 100, 100, 0, true},
+                          {STR16("Character"), 0, 1, 0, 1, false},
+                          {STR16("Colour"), 0, 100, 25, 0, true},
+                          {STR16("Punch"), 0, 100, 30, 0, true},
+                          {STR16("Thickness"), 0, 100, 23, 0, true},
+                          {STR16("Clarity"), 0, 100, 12, 0, true},
+                          {STR16("Pattern seed"), 0, 65535, 1, 65535, false},
+                          {STR16("Lock"), 0, 1, 0, 1, false},
+                          {STR16("Evolve"), 0, 1, 0, 1, false},
+                          {STR16("Sync"), 0, 1, 1, 1, false},
+                          {STR16("Input click"), 0, 1, 0, 1, false},
+                          {STR16("Output click"), 0, 1, 0, 1, false},
+                          {STR16("Bypass"), 0, 1, 0, 1, false},
+                          {STR16("Group mask 1"), 0, 65535, 0, 65535, false},
+                          {STR16("Group mask 2"), 0, 65535, 0, 65535, false},
+                          {STR16("Render clicks"), 0, 1, 0, 1, false}};
 static_assert(std::size(specs) == Count);
 using Values = std::array<double, Count>;
 inline double normal(int i, double val) {
@@ -82,6 +86,17 @@ inline Values defaults() {
         v[i] = normal(i, specs[i].initial);
     return v;
 }
+inline bool validValues(const Values &v) {
+    for (double x : v)
+        if (!(std::isfinite(x) && x >= 0 && x <= 1))
+            return false;
+    return true;
+}
+// Chop: four canonical detents on the original continuous lane. Host 50% decodes as 2×.
+inline double chopCanonical(int index) { return clamp(index, 0, 3) / 3.0; }
+inline uint32_t groupMask(const Values &v) {
+    return uint32_t(plain(v, GroupsLo)) | (uint32_t(plain(v, GroupsHi)) << 16);
+}
 inline Settings decode(const Values &v, int host, bool offline) {
     Settings p;
     p.in = {plain(v, InN), plain(v, InD)};
@@ -89,36 +104,64 @@ inline Settings decode(const Values &v, int host, bool offline) {
     if (host && v[Sync] >= .5)
         p.in = {host >> 8, host & 255};
     p.fit = v[Fit] >= .5;
-    p.swing = v[Swing] * 2 - 1;
-    p.chop = v[Chop];
-    p.variation = v[Variation];
-    p.gate = v[Gate];
-    p.mix = v[Mix];
+    p.swing = float(v[Swing] * 2 - 1);
+    if (std::abs(p.swing) < 1e-6f)
+        p.swing = 0;
+    p.chop = float(v[Chop]);
+    p.variation = float(v[Variation]);
+    p.gate = float(v[Gate]);
+    p.mix = float(v[Mix]);
     p.character = v[Character] >= .5;
-    p.colour = v[Colour];
-    p.punch = v[Punch];
-    p.body = v[Thickness];
-    p.clarity = v[Clarity];
-    p.seed = plain(v, Seed);
+    p.colour = float(v[Colour]);
+    p.punch = float(v[Punch]);
+    p.body = float(v[Thickness]);
+    p.clarity = float(v[Clarity]);
+    p.seed = uint32_t(plain(v, Seed));
     p.locked = v[Lock] >= .5;
     p.evolve = v[Evolve] >= .5;
-    p.groups = plain(v, GroupsLo) | (uint32_t(plain(v, GroupsHi)) << 16);
+    p.groups = groupMask(v);
     bool listen = !offline || v[PrintClicks] >= .5;
     p.inputClick = listen && v[ClickIn] >= .5;
     p.outputClick = listen && v[ClickOut] >= .5;
     p.bypass = v[Bypass] >= .5;
     return p;
 }
+// Instance-owned A/B, clipboard and preset identity. Survives editor destruction.
+struct Slot {
+    Values values = defaults(), saved = defaults();
+    int preset = 0;           // factory index, or −1 for a user or imported preset
+    wchar_t name[64] = L"Init";
+};
+struct Session {
+    Slot slot[2];
+    int active = 0, bank = 0, view = 0;
+    Values clip{};
+    bool hasCopy = false;
+};
+// Coherent readback from the audio thread for the editor (relaxed atomics, no locks).
+struct Live {
+    std::atomic<int> inN{4}, inD{4}, outN{4}, outD{4}, pulse{0}, cell{0}, cells{4}, cuts{1}, planCount{0};
+    std::atomic<int> eligible{0};
+    std::atomic<uint32_t> groups{5}, seed{1};
+    std::atomic<float> progress{0}, bpm{120}, barSeconds{2};
+    std::atomic<bool> fit{false}, dense{false}, limited{false}, neutral{true}, oneSource{false};
+    std::atomic<bool> hostMeter{false}, playing{false};
+};
 class Plugin final : public SingleComponentEffect {
     Engine dsp;
-    double ppq = 0, loopOffset = 0;
+    Grid grid;
+    double ppq = 0, loopOffset = 0, lastTempo = 120;
+    int64 nextSamples = INT64_MIN;
     bool running = false;
     std::atomic<double> param[Count]{};
+    Values timeline{}, seen{};
     int scopeCounter = 0;
     float maxIn = 0, maxOut = 0;
     bool mark = false;
 
   public:
+    Session session;
+    Live live;
     std::atomic<uint32_t> cycle{0};
     std::atomic<int> hostMeter{0};
     struct Trace {
@@ -145,6 +188,7 @@ class Plugin final : public SingleComponentEffect {
         if (state) {
             dsp.reset();
             ppq = loopOffset = 0;
+            nextSamples = INT64_MIN;
             running = false;
         }
         return kResultOk;
@@ -162,5 +206,7 @@ class Plugin final : public SingleComponentEffect {
     }
     tresult PLUGIN_API process(ProcessData &data) override;
     IPlugView *PLUGIN_API createView(FIDString type) override;
+    // Exposed for tests: the state blob's legacy part and versioned extension.
+    static constexpr uint32 kMagic = 0x524e4701, kExtension = 0x524e4733; // "RNG\1", "RNG3"
 };
 } // namespace ringo

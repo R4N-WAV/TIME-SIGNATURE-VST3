@@ -76,6 +76,7 @@ struct Grid {
     bool explicitGroups = false, neutral = true, contour = false;
     double compensation = 0; // static contour loudness trim in dB, |x| ≤ 2
     uint64_t key = 0;        // structural identity: meters, fit, chop bin, groups
+    uint64_t compKey = ~0ull;
     void update(const Settings &p) {
         n = clamp(p.out.n, 1, 32);
         inBar = p.in.beats();
@@ -92,8 +93,10 @@ struct Grid {
         contour = !neutral && (!same || explicitGroups);
         key = uint64_t(p.in.n) | uint64_t(p.in.d) << 6 | uint64_t(p.out.n) << 12 | uint64_t(p.out.d) << 18 |
               uint64_t(p.fit) << 24 | uint64_t(chopIndex(p.chop)) << 25 | uint64_t(groups) << 28;
-        compensation = 0;
-        if (contour) {
+        if (!contour)
+            compensation = 0, compKey = ~0ull;
+        else if (key != compKey) {
+            compKey = key;
             // Equal-energy calibration on a stationary carrier, one static value per pattern.
             double power = 0;
             for (int i = 0; i < n; ++i)
@@ -758,6 +761,9 @@ class Engine {
   public:
     uint32_t cycle = 0, activeSeed = 1;
     int current = 0, source = 0;
+    Frame lastDry; // input aligned with the output sample, for the editor's Compare trace
+    bool characterNeutral() const { return tone.neutral(); }
+    double cyclePosition = 0; // fraction of the output cycle at the output sample
     bool cut = false, tick = false, dense = false, limited = false;
     uint64_t logical = 0, physical = 0;
     int latency() const { return lag; }
@@ -880,12 +886,14 @@ class Engine {
         // ---- output at v = n − L
         Time vIdx = clock - lag;
         Frame dry = read(vIdx);
+        lastDry = dry;
         Frame wet = chm <= 0 ? baseV : chm >= 1 ? shaped : baseV + (shaped - baseV) * float(chm);
         mixRamp.set(p.mix);
         double mx = mixRamp.next();
         Frame y = mx <= 0 ? dry : mx >= 1 ? wet : dry + (wet - dry) * float(mx);
         bool processed = mx > 0 && (rm > 0 || (chm > 0 && !tone.neutral()));
         double q = ppq - lag / spq;
+        cyclePosition = q / g.bar - std::floor(q / g.bar);
         if (clock >= lag) {
             Time a = Time(std::floor(q * p.in.d * .25 + 1e-10)), b = Time(std::floor(q / g.beat + 1e-10));
             bool i = p.inputClick && a != lastIn, o = p.outputClick && b != lastOut;

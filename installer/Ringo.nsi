@@ -12,7 +12,7 @@ RequestExecutionLevel admin
 InstallDir "${APP}"
 SetCompressor /SOLID lzma
 ShowInstDetails show
-VIProductVersion "1.0.0.2"
+VIProductVersion "${VERSION_DOTTED}"
 VIAddVersionKey "ProductName" "Ringo"
 VIAddVersionKey "CompanyName" "4 Audio"
 VIAddVersionKey "FileDescription" "Ringo VST3 for Windows x64"

@@ -1,3 +1,0 @@
-F8 no clipping True 30 elements whole, inside the window and clear of the bar zone
-F9 proportion True margins 12/12, top/bottom 8/12, gaps []
-Verified 89 mesh objects, 19 print objects and packed fonts

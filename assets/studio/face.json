@@ -1,0 +1,444 @@
+{
+ "product": "Ringo",
+ "window": [
+  960,
+  624
+ ],
+ "barRows": 1,
+ "inkMode": "dark",
+ "plateBase": "#c7c1b5",
+ "wear": 1,
+ "elements": [
+  {
+   "name": "Top print",
+   "kind": "section",
+   "box": [
+    12,
+    48,
+    936,
+    28
+   ]
+  },
+  {
+   "name": "Console",
+   "kind": "section",
+   "box": [
+    44,
+    80,
+    872,
+    232
+   ]
+  },
+  {
+   "name": "Glass",
+   "kind": "display",
+   "box": [
+    132,
+    104,
+    696,
+    132
+   ]
+  },
+  {
+   "name": "In meter",
+   "kind": "display",
+   "box": [
+    68,
+    108,
+    32,
+    132
+   ]
+  },
+  {
+   "name": "Out meter",
+   "kind": "display",
+   "box": [
+    860,
+    108,
+    32,
+    132
+   ]
+  },
+  {
+   "name": "In click",
+   "kind": "control",
+   "box": [
+    64,
+    252,
+    44,
+    44
+   ]
+  },
+  {
+   "name": "Out click",
+   "kind": "control",
+   "box": [
+    856,
+    252,
+    44,
+    44
+   ]
+  },
+  {
+   "name": "Regenerate",
+   "kind": "control",
+   "box": [
+    136,
+    252,
+    156,
+    44
+   ]
+  },
+  {
+   "name": "Lock",
+   "kind": "control",
+   "box": [
+    312,
+    252,
+    156,
+    44
+   ]
+  },
+  {
+   "name": "Evolve",
+   "kind": "control",
+   "box": [
+    488,
+    252,
+    156,
+    44
+   ]
+  },
+  {
+   "name": "Sync",
+   "kind": "control",
+   "box": [
+    664,
+    252,
+    156,
+    44
+   ]
+  },
+  {
+   "name": "Signature row",
+   "kind": "section",
+   "box": [
+    40,
+    324,
+    880,
+    96
+   ]
+  },
+  {
+   "name": "Wordmark",
+   "kind": "wordmark",
+   "box": [
+    48,
+    340,
+    140,
+    72
+   ]
+  },
+  {
+   "name": "Input label",
+   "kind": "label",
+   "box": [
+    208,
+    324,
+    188,
+    16
+   ]
+  },
+  {
+   "name": "Input",
+   "kind": "control",
+   "box": [
+    208,
+    344,
+    188,
+    56
+   ]
+  },
+  {
+   "name": "Clock label",
+   "kind": "label",
+   "box": [
+    412,
+    324,
+    104,
+    16
+   ]
+  },
+  {
+   "name": "Clock",
+   "kind": "control",
+   "box": [
+    412,
+    344,
+    104,
+    56
+   ]
+  },
+  {
+   "name": "Output label",
+   "kind": "label",
+   "box": [
+    532,
+    324,
+    188,
+    16
+   ]
+  },
+  {
+   "name": "Output",
+   "kind": "control",
+   "box": [
+    532,
+    344,
+    188,
+    56
+   ]
+  },
+  {
+   "name": "Bank switches",
+   "kind": "section",
+   "box": [
+    736,
+    324,
+    184,
+    96
+   ]
+  },
+  {
+   "name": "Rhythm",
+   "kind": "control",
+   "box": [
+    740,
+    328,
+    104,
+    40
+   ]
+  },
+  {
+   "name": "Character bank",
+   "kind": "control",
+   "box": [
+    740,
+    376,
+    104,
+    40
+   ]
+  },
+  {
+   "name": "Character in",
+   "kind": "control",
+   "box": [
+    860,
+    328,
+    56,
+    88
+   ]
+  },
+  {
+   "name": "Knob row",
+   "kind": "section",
+   "box": [
+    40,
+    428,
+    880,
+    156
+   ]
+  },
+  {
+   "name": "Label 0",
+   "kind": "label",
+   "box": [
+    156,
+    432,
+    128,
+    16
+   ]
+  },
+  {
+   "name": "Rotary 0",
+   "kind": "control",
+   "box": [
+    156,
+    452,
+    128,
+    124
+   ]
+  },
+  {
+   "name": "Label 1",
+   "kind": "label",
+   "box": [
+    328,
+    432,
+    128,
+    16
+   ]
+  },
+  {
+   "name": "Rotary 1",
+   "kind": "control",
+   "box": [
+    328,
+    452,
+    128,
+    124
+   ]
+  },
+  {
+   "name": "Label 2",
+   "kind": "label",
+   "box": [
+    500,
+    432,
+    128,
+    16
+   ]
+  },
+  {
+   "name": "Rotary 2",
+   "kind": "control",
+   "box": [
+    500,
+    452,
+    128,
+    124
+   ]
+  },
+  {
+   "name": "Label 3",
+   "kind": "label",
+   "box": [
+    672,
+    432,
+    128,
+    16
+   ]
+  },
+  {
+   "name": "Rotary 3",
+   "kind": "control",
+   "box": [
+    672,
+    452,
+    128,
+    124
+   ]
+  },
+  {
+   "name": "Lower print",
+   "kind": "section",
+   "box": [
+    12,
+    588,
+    936,
+    24
+   ]
+  }
+ ],
+ "states": {
+  "ClickIn": {
+   "box": [
+    58,
+    246,
+    56,
+    56
+   ],
+   "source": "lit"
+  },
+  "ClickOut": {
+   "box": [
+    850,
+    246,
+    56,
+    56
+   ],
+   "source": "lit"
+  },
+  "Regenerate": {
+   "box": [
+    130,
+    248,
+    168,
+    52
+   ],
+   "source": "lit"
+  },
+  "Lock": {
+   "box": [
+    306,
+    248,
+    168,
+    52
+   ],
+   "source": "lit"
+  },
+  "Evolve": {
+   "box": [
+    482,
+    248,
+    168,
+    52
+   ],
+   "source": "lit"
+  },
+  "Sync": {
+   "box": [
+    658,
+    248,
+    168,
+    52
+   ],
+   "source": "lit"
+  },
+  "Fit": {
+   "box": [
+    406,
+    338,
+    116,
+    68
+   ],
+   "source": "lit"
+  },
+  "BankRhythm": {
+   "box": [
+    734,
+    322,
+    116,
+    50
+   ],
+   "source": "lit"
+  },
+  "BankCharacter": {
+   "box": [
+    734,
+    372,
+    116,
+    50
+   ],
+   "source": "lit"
+  },
+  "Character": {
+   "box": [
+    854,
+    322,
+    68,
+    100
+   ],
+   "source": "lit"
+  },
+  "Legends": {
+   "box": [
+    40,
+    428,
+    880,
+    156
+   ],
+   "source": "char"
+  }
+ }
+}

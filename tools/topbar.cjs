@@ -1,33 +1,55 @@
-// Bake the kit's official fixed-width bar states. Keep the preset name live.
+// Lay out the kit's official top bar (reference/top_bar, layoutBar) at Ringo's 960 px width and
+// export every item's box for the native Win32 bar. Also saves reference renders of the states the
+// native bar is compared against (build/bar-reference/*.png). Nothing here is shipped as artwork.
+//   KIT=../4-UI-KIT node tools/topbar.cjs
 const {chromium} = require('playwright');
-const fs=require('fs'),path=require('path');
-(async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium'});
- try{
- const page=await browser.newPage({viewport:{width:960,height:40}});
- await page.route('**/*.woff2',route=>{
-   let font=route.request().url().includes('Archivo')?'ArchivoNarrow-SemiBold':'IBMPlexMono-Medium';
-   return route.fulfill({path:'../4-UI-KIT/juce/four_ui/fonts/'+font+'.ttf',contentType:'font/ttf'});
- });
- const src='http://127.0.0.1:41237/reference/top_bar/index.html';
- await page.route('http://127.0.0.1:41237/**',route=>{
-   const file=new URL(route.request().url()).pathname;
-   if(file.endsWith('.woff2'))return route.fallback();
-   if(!['/reference/top_bar/index.html','/reference/top_bar/layout.js','/assets/brand/4_black.png','/generated/top_bar_tokens.js'].includes(file))return route.abort();
-   return route.fulfill({path:'../4-UI-KIT'+file});
- });
- for(let i=0;i<8;++i){
-   const params=new URLSearchParams({w:'960',ink:'dark',h:'40',plateBase:'#c8c2b7',name:'RINGO',preset:' ',on:((i&1)?'b':'a')+((i&2)?',bypass':''),disabled:(i&4)?'none':'paste'});
-   await page.goto(src+'?'+params);
-   await page.waitForSelector('[data-ready="1"]');
-   const data=await page.evaluate(()=>[...document.querySelectorAll('#bar>[data-id]')].map(el=>[el.dataset.id,el.offsetLeft,el.offsetWidth]));
-   if(i===0){
-     console.log(data);
-     const bounds=data.filter(d=>!['mark','name','separator','spacer'].includes(d[0]));
-     if(bounds.length!==12 || await page.getAttribute('body','data-fits')!=='1')throw Error('bar layout mismatch');
-     fs.writeFileSync('../work/BarLayout.h','constexpr int toolbar[][2]={'+bounds.map(([id,x,w])=>'{'+x+','+(x+w)+'}').join(',')+'};\n');
-   }
-   await page.screenshot({path:'../work/bar'+i+'.png'});
- }
- }finally{await browser.close();}
+const fs = require('fs'), path = require('path');
+const KIT = path.resolve(process.env.KIT || '../4-UI-KIT');
+const OUT = path.resolve(process.env.OUT || 'build/bar-reference');
+fs.mkdirSync(OUT, {recursive: true});
+(async () => {
+  const browser = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME} : {});
+  try {
+    const page = await browser.newPage({viewport: {width: 960, height: 40}});
+    await page.route('**/*.woff2', route => {
+      const font = route.request().url().includes('Archivo') ? 'ArchivoNarrow-SemiBold' : 'IBMPlexMono-Medium';
+      return route.fulfill({path: path.resolve('assets/fonts/' + font + '.ttf'), contentType: 'font/ttf'});
+    });
+    const base = 'http://127.0.0.1:41237';
+    await page.route(base + '/**', route => {
+      const file = new URL(route.request().url()).pathname;
+      if (file.endsWith('.woff2')) return route.fallback();
+      const allowed = ['/reference/top_bar/index.html', '/reference/top_bar/layout.js', '/assets/brand/4_black.png',
+                       '/generated/top_bar_tokens.js'];
+      if (!allowed.includes(file)) return route.abort();
+      return route.fulfill({path: KIT + file});
+    });
+    const states = [
+      ['a', {on: 'a'}], ['b', {on: 'b'}], ['bypass', {on: 'a,bypass'}], ['copied', {on: 'a', disabled: 'none'}],
+      ['hover-save', {on: 'a', hover: 'save'}], ['pressed-copy', {on: 'a', pressed: 'copy'}],
+      ['focus-preset', {on: 'a', focus: 'preset'}], ['edited', {on: 'a', edited: '1'}],
+    ];
+    let items = null;
+    for (const [name, extra] of states) {
+      const params = new URLSearchParams(Object.assign({w: '960', ink: 'dark', h: '40', plateBase: '#c7c1b5',
+        plate: '#c7c1b5', name: 'RINGO', preset: 'Seven Steps', disabled: 'paste'}, extra));
+      await page.goto(base + '/reference/top_bar/index.html?' + params);
+      await page.waitForSelector('[data-ready="1"]');
+      if (!items) {
+        items = await page.evaluate(() => [...document.querySelectorAll('#bar>[data-id]')].map(el =>
+          [el.dataset.id, el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]));
+        if (await page.getAttribute('body', 'data-fits') !== '1' || await page.getAttribute('body', 'data-rows') !== '1')
+          throw Error('bar layout does not fit in one row at 960 px');
+      }
+      await page.screenshot({path: path.join(OUT, name + '.png')});
+    }
+    const keys = items.filter(d => !['mark', 'name', 'separator', 'spacer'].includes(d[0]));
+    if (keys.length !== 12) throw Error('expected 12 keys and windows, got ' + keys.length);
+    const line = d => `    {"${d[0]}", ${d[1]}, ${d[2]}, ${d[3]}, ${d[4]}},`;
+    fs.writeFileSync('assets/studio/BarLayout.h',
+      '// GENERATED by tools/topbar.cjs from the kit reference layoutBar() at 960 px. Do not edit.\n' +
+      'struct BarItem { const char *id; int x, y, w, h; };\n' +
+      'constexpr BarItem barItems[] = {\n' + items.map(line).join('\n') + '\n};\n');
+    console.log(items.map(d => d.join(' ')).join('\n'));
+  } finally { await browser.close(); }
 })();

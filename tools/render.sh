@@ -1,12 +1,20 @@
 #!/bin/bash
-# Run from the repository root with the sibling kit and the tools in README.md.
+# Re-render Ringo's face states and dial frames (Blender 4.3 Cycles, rig L1), then refresh the
+# generated geometry, bar layout and assets. Needs the kit at 9bc5cc3 beside the checkout (or KIT),
+# a Python with bpy 4.3 and numpy<2 (BPY_PYTHON), and Node with Playwright for the bar layout.
 set -euo pipefail
-mkdir -p ../work/cache ../work/blender-config assets/studio
-export XDG_CACHE_HOME="$(cd ../work/cache && pwd)"
-export BLENDER_USER_CONFIG="$(cd ../work/blender-config && pwd)"
-for variant in final dials; do
-    blender --background --factory-startup --threads "${THREADS:-2}" --python-exit-code 1 --python tools/studio.py -- "$variant"
-done
-node tools/topbar.cjs
-cp ../work/{Ringo.blend,face1.png,alternate.png,dials.png,BarLayout.h,bar[0-7].png} assets/studio/
-cp ../work/Construction.png docs/
+KIT=${KIT:-../4-UI-KIT}
+PY=${BPY_PYTHON:-python3}
+WORK=${RINGO_WORK:-../work/render}
+mkdir -p "$WORK"
+python3 tools/manifest.py
+KIT=$KIT node tools/topbar.cjs
+cp "$KIT"/generated/{TopBarTokens.h,PresetMenuTokens.h,ControlTokens.h} assets/studio/
+cp "$KIT"/assets/brand/4_black.png assets/brand/
+export KIT RINGO_WORK=$WORK
+"$PY" tools/studio.py -- face 2 "${SAMPLES:-32}"
+"$PY" tools/studio.py -- dials 2 "${SAMPLES:-32}"
+cp "$WORK"/face-{base,lit,char}{,@2x}.png "$WORK"/dial[0-3]{,@2x}.png "$WORK"/print.json assets/studio/
+cp "$WORK"/Ringo.blend assets/studio/
+cp "$WORK"/Construction.png docs/
+KIT=$KIT python3 tests/layout.py assets/studio

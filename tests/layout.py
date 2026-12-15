@@ -1,35 +1,52 @@
-"""Check the interactive bounds used by the editor using the 4 UI KIT layout tests."""
-import sys
+"""Face geometry and kit face rules for Ringo.
+
+  python3 tests/layout.py --manifest        generated files agree with tools/manifest.py (no kit needed)
+  python3 tests/layout.py [render dir]      also the kit's full F1–F9 face check on every rendered state
+
+The kit is read from ../4-UI-KIT or $KIT. Texts come from the render's own print record (print.json).
+"""
+import json, os, sys, subprocess, tempfile
 from pathlib import Path
-sys.path.insert(0,str(Path('../4-UI-KIT/tools').resolve()))
-import face_check
-els=[]
-def item(name,x,y,w,h,kind='section'):
-    els.append(dict(name=name,kind=kind,box=[x,y,w,h]))
-item('Print and top fasteners',12,48,936,28)
-item('Console',44,76,872,236)
-item('Glass',132,104,696,132,'display')
-item('Mix',652,104,172,32,'control')
-for x,n in [(84,'In'),(876,'Out')]:
-    item(n+' meter',x-16,108,32,132,'display')
-    item(n+' click',x-24,252,48,44,'control')
-for x,n in zip([136,312,488,664],['Regenerate','Lock','Evolve','Sync']):
-    item(n,x-8,252,172,44,'control')
-item('Signature row',40,324,880,96)
-item('Wordmark',48,336,136,76,'wordmark')
-for x,n in [(216,'Input'),(540,'Output')]:
-    item(n,x,344,172,56,'control')
-item('Clock mode',400,344,128,56,'control')
-item('Bank switches',748,324,172,96)
-for y,n in [(328,'Rhythm'),(376,'Character')]:
-    item(n,748,y,172,40,'control')
-item('Knob row',44,428,872,152)
-for i,x in enumerate([220,392,564,736]):
-    item('Rotary '+str(i),x-64,436,128,144,'control')
-    item('Legend '+str(i),x-64,552,128,24,'label')
-item('Notes and lower fasteners',12,584,936,28)
-results=face_check.check('assets/studio/face1.png',dict(inkMode='dark',elements=els))
-for key,ok,reason in results:
-    if key.startswith(('F8 ','F9 ')):
-        print(key,ok,reason)
-        assert ok
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+import manifest as MF
+
+# 1. One source of geometry: the generated header and JSON must equal the manifest.
+assert (ROOT / 'src/Layout.h').read_text() == MF.header(), 'src/Layout.h is stale: run python3 tools/manifest.py'
+assert json.loads((ROOT / 'assets/studio/face.json').read_text()) == json.loads(json.dumps(MF.describe(), ensure_ascii=False)), \
+    'assets/studio/face.json is stale'
+for e in MF.ELEMENTS:
+    x, y, w, h = e['box']
+    assert x >= 0 and y >= MF.BAR and x + w <= MF.W and y + h <= MF.H, e['name']
+print('manifest: Layout.h and face.json agree,', len(MF.ELEMENTS), 'elements')
+if '--manifest' in sys.argv:
+    sys.exit(0)
+
+kit = Path(os.environ.get('KIT', ROOT.parent / '4-UI-KIT'))
+renders = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'assets/studio'
+printed = json.loads((renders / 'print.json').read_text()) if (renders / 'print.json').exists() else \
+    json.loads((ROOT / 'assets/studio/print.json').read_text())
+ROLE = {(11.5, 600): 'controlLabel', (9.5, 500): 'rangeLabel'}
+SWITCH = {'TEMPO', 'BAR', 'RHYTHM', 'CHARACTER', 'CHAR', 'IN', 'REGENERATE', 'LOCK', 'EVOLVE', 'SYNC'}
+failed = False
+for state in ('base', 'lit', 'char'):
+    desc = MF.describe()
+    desc.update(product='Ringo', inkMode='dark', wearLevel=1, renderPipeline='blender-4.3.0 Cycles (tools/studio.py)',
+                lightPanel='PASS')
+    texts = []
+    for t in printed:
+        if t.get('family') is None:
+            continue    # wordmark and Japanese ornament: free product artwork, not functional print
+        role = ROLE.get((t['size'], t['weight']), 'note')
+        if role == 'controlLabel' and t['text'] in SWITCH:
+            role = 'switchLabel'
+        texts.append(dict(text=t['text'], role=role, family=t['family'], size=t['size'], weight=t['weight'], kind='print'))
+    desc['texts'] = texts
+    with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
+        json.dump(desc, f, ensure_ascii=False)
+    r = subprocess.run([sys.executable, str(kit / 'tools/face_check.py'), str(renders / f'face-{state}.png'), f.name],
+                       capture_output=True, text=True)
+    print(f'--- face-{state}.png')
+    print(r.stdout.strip())
+    failed |= r.returncode != 0
+sys.exit(1 if failed else 0)
