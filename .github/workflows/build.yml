@@ -26,6 +26,10 @@ jobs:
             dist/*.exe
             build/host.exe
             build/Ringo.vst3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ringo-symbols
+          path: build/Ringo-symbols.vst3
   verify:
     needs: build
     runs-on: windows-latest

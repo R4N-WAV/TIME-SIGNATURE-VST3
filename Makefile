@@ -29,7 +29,8 @@ probe:
 $(W)/%.o: src/%.cpp src/Plugin.h src/Engine.h src/Version.h
 	$(CCW) $(FLAGS) -Iassets/studio -c $< -o $@
 plugin: $(OBJ) $(W)/Plugin.o $(W)/Editor.o $(W)/resources.o
-	$(CCW) -shared -static -s -Wl,--gc-sections $^ -o $(W)/Ringo.vst3 -lgdi32 -lgdiplus -lole32 -luuid -lwinmm -lshlwapi -lcomdlg32 -lshell32
+	$(CCW) -shared -static -Wl,--gc-sections $^ -o $(W)/Ringo-symbols.vst3 -lgdi32 -lgdiplus -lole32 -luuid -lwinmm -lshlwapi -lcomdlg32 -lshell32
+	$(CROSS)strip --strip-all -o $(W)/Ringo.vst3 $(W)/Ringo-symbols.vst3
 $(W)/resources.o: src/resources.rc src/Version.h $(ASSETS)
 	$(CROSS)windres --preprocessor=$(CROSS)gcc-posix --preprocessor-arg=-E --preprocessor-arg=-xc -Isrc -i $< -o $@
 host: $(OBJ) $(W)/obj/public.sdk/source/vst/hosting/parameterchanges.o $(W)/obj/public.sdk/source/common/memorystream.o
