@@ -1,6 +1,9 @@
 // Minimal VST3 host for Ringo on Windows: factory metadata, state, processing, automation and
 // editor interaction, plus captures of the running editor. Usage:
-//   host.exe [path\to\Ringo.vst3]       (default: Ringo.vst3 beside the executable)
+//   host.exe [path\to\Ringo.vst3]                the full check (default: Ringo.vst3 beside the executable)
+//   host.exe --paint|--reopen|--menus|--state|--bench [path]  one part of it
+//   host.exe --paint-old path [scale]              the pixel test on an earlier build (beta.3 fails it: F01)
+//   host.exe --compare beta3.vst3 beta4.vst3       a beta.3 project rendered by both binaries
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivsteditcontroller.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
@@ -10,6 +13,8 @@
 #include "public.sdk/source/vst/hosting/parameterchanges.h"
 #include "Version.h"
 #include <windows.h>
+#include <psapi.h> // before the Steinberg names: both define IConnectionPoint
+#include <shlobj.h>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -80,6 +85,7 @@ static void pump() {
         DispatchMessage(&msg);
     }
 }
+#include "hostkit.h"
 
 int main(int argc, char **argv) {
     setbuf(stdout, nullptr);
@@ -89,6 +95,29 @@ int main(int argc, char **argv) {
         path.assign(argv[1], argv[1] + strlen(argv[1]));
     }
     SetUnhandledExceptionFilter(crashed);
+    if (argc > 1 && !strncmp(argv[1], "--", 2)) {
+        std::string mode = argv[1];
+        auto wide = [&](int i) { return i < argc ? std::wstring(argv[i], argv[i] + strlen(argv[i])) : std::wstring(L"Ringo.vst3"); };
+        Module m, other;
+        CHECK(m.load(wide(2)));
+        ringo = m.h, stage = argv[1];
+        if (mode == "--paint" || mode == "--paint-old")
+            return paintTest(m.factory, mode == "--paint", argc > 3 ? atof(argv[3]) : 0);
+        if (mode == "--reopen")
+            return reopenTest(m.factory);
+        if (mode == "--menus")
+            return menuTest(m.factory);
+        if (mode == "--state")
+            return stateTest(m.factory);
+        if (mode == "--bench" || mode == "--bench-old")
+            return benchTest(m, mode == "--bench");
+        if (mode == "--compare") {
+            CHECK(other.load(wide(3)));
+            return compareTest(m.factory, other.factory);
+        }
+        puts("unknown mode");
+        return 2;
+    }
     auto h = LoadLibraryW(path.c_str());
     CHECK(h);
     ringo = h;

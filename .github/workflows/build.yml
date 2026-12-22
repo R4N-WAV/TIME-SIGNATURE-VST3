@@ -17,11 +17,11 @@ jobs:
       - name: Build the beta.3 installer owners upgrade from
         run: |
           git config --global --add safe.directory "$PWD"
-          git worktree add build/beta3-source 2c9b5443c7f12c33d8ac95da2d4cf689734a21c3
-          mkdir -p build/beta3-source/build
-          find build -mindepth 1 -maxdepth 1 ! -name beta3-source -exec cp -r {} build/beta3-source/build/ \;
-          make -C build/beta3-source -j4 installer
-          mkdir -p build/beta3 && cp build/beta3-source/dist/*.exe build/beta3-source/build/Ringo.vst3 build/beta3/
+          git worktree add build/previous-source 2c9b5443c7f12c33d8ac95da2d4cf689734a21c3
+          mkdir -p build/previous-source/build
+          find build -mindepth 1 -maxdepth 1 ! -name previous-source -exec cp -r {} build/previous-source/build/ \;
+          make -C build/previous-source -j4 installer
+          mkdir -p build/previous && cp build/previous-source/dist/*.exe build/previous-source/build/Ringo.vst3 build/previous/
       - run: make -j4 test measure installer host present
       - name: Version surfaces agree
         run: |
@@ -37,7 +37,7 @@ jobs:
             build/host.exe
             build/present.exe
             build/Ringo.vst3
-            build/beta3/*
+            build/previous/*
       - uses: actions/upload-artifact@v4
         with:
           name: Ringo-symbols
@@ -54,7 +54,7 @@ jobs:
         shell: pwsh
         run: |
           $dll = "$env:CommonProgramFiles\VST3\Ringo.vst3\Contents\x86_64-win\Ringo.vst3"
-          $old = Get-Item build/beta3/*-setup.exe
+          $old = Get-Item build/previous/*-setup.exe
           $result = Start-Process $old.FullName -ArgumentList '/S' -PassThru -Wait
           if ($result.ExitCode -ne 0) { throw "beta.3 installer failed" }
           "Upgrading from $((Get-Item $dll).VersionInfo.ProductVersion)"
@@ -92,6 +92,41 @@ jobs:
         with:
           name: Ringo-Windows-x64
           path: dist/*.exe
+  parts:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [paint, reopen, menus, state, compare, bench]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Ringo-build
+      - name: Run one part of the host on its own machine
+        shell: pwsh
+        run: |
+          Set-Location build
+          $part = '${{ matrix.part }}'
+          "Processor: $((Get-CimInstance Win32_Processor).Name)" | Tee-Object -FilePath "part-$part.log"
+          function Run { & ./host.exe @args | Tee-Object -Append -FilePath "part-$part.log"; if ($LASTEXITCODE -ne 0) { throw "$args failed" } }
+          if ($part -eq 'compare') { Run --compare previous/Ringo.vst3 Ringo.vst3 }
+          else { Run "--$part" Ringo.vst3 }
+          if ($part -eq 'paint') {
+            # The released beta.3 must fail the same test, or the test proves nothing.
+            & ./host.exe --paint-old previous/Ringo.vst3 1 | Tee-Object -Append -FilePath "part-$part.log"
+            if ($LASTEXITCODE -eq 0) { throw "beta.3 passed the pixel test" }
+            $global:LASTEXITCODE = 0
+          }
+          if ($part -eq 'bench') { "beta.3 for comparison" | Tee-Object -Append -FilePath "part-$part.log"; Run --bench-old previous/Ringo.vst3 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Ringo-part-${{ matrix.part }}
+          path: |
+            build/part-*.log
+            build/*.bmp
   validator:
     needs: build
     runs-on: windows-latest
