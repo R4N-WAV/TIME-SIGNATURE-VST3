@@ -1,7 +1,7 @@
 // Minimal VST3 host for Ringo on Windows: factory metadata, state, processing, automation and
 // editor interaction, plus captures of the running editor. Usage:
 //   host.exe [path\to\Ringo.vst3]                the full check (default: Ringo.vst3 beside the executable)
-//   host.exe --paint|--reopen|--menus|--state|--bench [path]  one part of it
+//   host.exe --paint|--reopen|--menus|--bar|--state|--bench [path]  one part of it
 //   host.exe --paint-old path [scale]              the pixel test on an earlier build (beta.3 fails it: F01)
 //   host.exe --compare beta3.vst3 beta4.vst3       a beta.3 project rendered by both binaries
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
@@ -105,6 +105,8 @@ int main(int argc, char **argv) {
             return paintTest(m.factory, mode == "--paint", argc > 3 ? atof(argv[3]) : 0);
         if (mode == "--reopen")
             return reopenTest(m.factory);
+        if (mode == "--bar")
+            return barTest(m.factory);
         if (mode == "--menus")
             return menuTest(m.factory);
         if (mode == "--state")

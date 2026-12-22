@@ -12,7 +12,7 @@ SOURCES=$(addprefix pluginterfaces/base/,coreiids funknown ustring conststringta
  public.sdk/source/common/commoniids public.sdk/source/common/pluginview public.sdk/source/main/pluginfactory public.sdk/source/main/dllmain
 OBJ=$(addprefix $(W)/obj/,$(addsuffix .o,$(SOURCES)))
 ASSETS=$(wildcard assets/studio/*.png assets/fonts/*.ttf) assets/Expanded.ttf assets/brand/4_black.png
-.PHONY: plugin host test test-engine test-beta3 test-beta4 test-layout installer studio measure probe study latency present sdk version
+.PHONY: plugin host test test-engine test-beta3 test-beta4 test-layout installer studio measure probe listening study latency present sdk version
 sdk: $(OBJ)
 $(W)/obj/%.o: $(W)/%.cpp
 	@mkdir -p $(@D)
@@ -54,6 +54,9 @@ measure:
 study:
 	g++ -std=c++20 -O3 tests/study.cpp -o $(W)/study
 	$(W)/study
+listening:
+	g++ -std=c++20 -O3 tests/listening.cpp -o $(W)/listening
+	$(W)/listening $(W)/listening-pack
 latency:
 	python3 tests/latency.py
 present:

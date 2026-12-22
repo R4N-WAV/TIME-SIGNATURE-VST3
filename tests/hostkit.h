@@ -390,6 +390,7 @@ static int reopenTest(Factory f) {
         CHECK(v.open(in, 1 + (i % 5) * .25));
         KillTimer(v.child, 1);
         v.scaling->setContentScaleFactor(1);
+        v.send(WM_MOUSELEAVE, 0, 0); // the runner's own pointer may rest on a control of the larger window
         for (int j = 0; j < 60; ++j)
             v.tick();
         v.update();
@@ -397,7 +398,14 @@ static int reopenTest(Factory f) {
         auto p = v.pixels(q);
         if (first.empty())
             first = p;
-        bad += differ(p, first) != 0;
+        if (size_t d = differ(p, first)) {
+            int x0 = 1 << 20, y0 = x0, x1 = -1, y1 = -1, width = q.right - q.left;
+            for (int k = 0; k < int(std::min(p.size(), first.size())); ++k)
+                if (p[size_t(k)] != first[size_t(k)])
+                    x0 = std::min(x0, k % width), x1 = std::max(x1, k % width), y0 = std::min(y0, k / width), y1 = std::max(y1, k / width);
+            if (!bad++)
+                printf("   editor %d (opened at %d %%): %zu pixels in (%d,%d)-(%d,%d)\n", i, 100 + i % 5 * 25, d, x0, y0, x1, y1);
+        }
         v.close();
     }
     printf("50 reopened editors: %zu show a different frame\n", bad);
@@ -608,6 +616,37 @@ static int menuTest(Factory f) {
         w.close(), in.close();
     }
     puts("MENUS PASS");
+    return 0;
+}
+
+// ------------------------------------------------------------------ T02: the bar in every state
+// tools/barcheck.py compares these captures with the kit's own reference page.
+static int barTest(Factory f) {
+    for (double s : {1., 1.25, 1.5, 1.75, 2.}) {
+        Instance in;
+        Window w;
+        CHECK(in.make(f) && w.open(in, s));
+        w.click(300, 20), w.type(L"seven st"), w.click(300, 116); // Seven Steps
+        auto shot = [&](const char *what) {
+            char name[64];
+            snprintf(name, sizeof name, "bar-%s-%d.bmp", what, int(s * 100));
+            w.tick(), w.update();
+            bmp(name, w.child, int(std::lround(960 * s)), int(std::lround(40 * s)));
+        };
+        w.hover(500, 610);
+        shot("a");
+        w.hover(463, 20), shot("hover-save"), w.hover(500, 610);
+        w.click(900, 20), shot("bypass"), w.click(900, 20);
+        in.set(Gate, .5), shot("edited");
+        w.click(505, 20), shot("a-again");
+        w.click(592, 20), w.click(300, 20), w.type(L"seven st"), w.click(300, 116), shot("b");
+        w.click(559, 20);
+        w.hover(639, 20), w.send(WM_LBUTTONDOWN, MK_LBUTTON, w.xy(639, 20)), shot("pressed-copy");
+        w.send(WM_LBUTTONUP, 0, w.xy(639, 20)), w.hover(500, 610), shot("copied");
+        CHECK(in.handler.balanced());
+        w.close(), in.close();
+    }
+    puts("BAR CAPTURED");
     return 0;
 }
 

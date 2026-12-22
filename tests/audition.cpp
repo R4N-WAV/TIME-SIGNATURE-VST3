@@ -1,10 +1,11 @@
-// Owner audition renders (Data Pack §10.2) through the beta.3 engine, clicks off.
+// Owner audition renders (Data Pack §10.2) through the current engine, clicks off.
 //   g++ -std=c++20 -O3 -Isrc tests/audition.cpp -o build/audition && build/audition build/audition
 // Writes technical/*.wav (untouched 32-bit float) and listening/*.wav (pairs trimmed to equal RMS
 // within 0.2 dB, both lowered together if needed for headroom). Source material is synthetic: an
 // original 120 BPM drum loop with distinct kick, snare and hat voices plus a mono 808 line.
 // No owner audio is used. The owner decides musical acceptance.
 #include "../src/Presets.h"
+#include "../src/Version.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -92,7 +93,7 @@ int main(int argc, char **argv) {
     if (system(mk.c_str()) != 0)
         return 1;
     sheet = fopen((dir + "/listening/README.md").c_str(), "w");
-    fprintf(sheet, "# Ringo 1.0.0-beta.3 audition pairs\n\nSynthetic 120 BPM drum loop with a mono 808 line, input 4/4, "
+    fprintf(sheet, "# Ringo " RINGO_VERSION " audition pairs\n\nSynthetic 120 BPM drum loop with a mono 808 line, input 4/4, "
                    "clicks off, 14 s warm-up then a 14 s excerpt unless stated. A and B are trimmed to equal RMS "
                    "(listening only); technical/ holds the untouched float renders. Listen blind: randomise A/B.\n\n"
                    "| Pair | A trim | B trim | Listen for |\n|---|---|---|---|\n");

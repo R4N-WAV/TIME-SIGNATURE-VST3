@@ -99,7 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [paint, reopen, menus, state, compare, bench]
+        part: [paint, reopen, menus, bar, state, compare, bench]
     steps:
       - uses: actions/download-artifact@v4
         with:

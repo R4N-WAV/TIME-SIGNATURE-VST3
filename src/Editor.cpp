@@ -397,6 +397,7 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
     std::vector<uint32_t> paintTimes; // microseconds per composed frame, for the test host
     // interaction state
     int drag = -1, dragTarget = -1, wheel = -1, hover = -1, hoverBar = -1, pressBar = -1, focus = -1;
+    bool keyboard = false; // the focus ring shows only while the keyboard is in use
     double lastX = 0, lastY = 0, held = 0, travel = 0;
     bool moved = false;
     ULONGLONG wheelUntil = 0, hoverSince = 0, flashUntil = 0, messageUntil = 0;
@@ -779,13 +780,13 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             text(g, views[i], mono, x, 110, 15, on ? hot : dim, .05f);
             x += w + 18;
         }
-        if (focus == tView)
+        if (focus == tView && keyboard)
             focusRing(g, targetBox(tView), argb(kScreen, .7f));
         // Mix
         text(g, L"MIX " + std::to_wstring(int(std::lround(v[Mix] * 100))) + L"%", mono, 650, 110, 15, hot, .05f);
         for (int i = 0; i < 32; i++)
             fill(g, {716 + i * 3, 113, 2, 9}, i < v[Mix] * 32 ? hot : faint);
-        if (focus == tMix)
+        if (focus == tMix && keyboard)
             focusRing(g, targetBox(tMix), argb(kScreen, .7f));
         // Cycle ruler: output pulses, group starts and live progress.
         int n = live.outN;
@@ -1010,7 +1011,7 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
     }
     void renderBar() {
         BarKey k;
-        k.hover = hoverBar, k.press = pressBar, k.focus = focus <= -2 ? focus : -1, k.active = session().active;
+        k.hover = hoverBar, k.press = pressBar, k.focus = keyboard && focus <= -2 ? focus : -1, k.active = session().active;
         k.bypass = view.v[Bypass] >= .5, k.copied = session().hasCopy;
         k.edited = view.v != slot().saved || view.revision != slot().savedRevision;
         k.name = slot().name;
@@ -1120,7 +1121,7 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
                 float room = w - 2 * bar::kPresetPadX - 18 - (k.edited ? textWidth(L" *", presetF) : 0);
                 wstring n = fitted(k.name, presetF, 0, room);
                 label(n + (k.edited ? L" *" : L""), presetF, x + bar::kPresetPadX, y, h, c, 0, 0, 1e9f, false);
-                arrow(g, x + w - 15, cy, argb(kInk, bar::kFontPresetArrowOpacity));
+                arrow(g, x + w - 21, cy + .5f, argb(kInk, bar::kFontPresetArrowOpacity));
             } else if (lamp) {
                 Gdiplus::SolidBrush lb(on ? argb(bar::kLed) : argb(bar::darkInk::kLedOffArgb));
                 PointF led[] = {{ledX, ledY}, {ledX + lw - cut, ledY}, {ledX + lw, ledY + lh}, {ledX + cut, ledY + lh}};
@@ -1135,7 +1136,7 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
     // The shipped fonts have no glyph for these, so they are drawn.
     void arrow(Gdiplus::Graphics &g, float cx, float cy, Color c) {
         Gdiplus::SolidBrush b(c);
-        PointF p[] = {{cx - 3.4f, cy - 2.8f}, {cx + 3.4f, cy - 2.8f}, {cx, cy + 3.2f}};
+        PointF p[] = {{cx - 2.7f, cy - 2.4f}, {cx + 2.7f, cy - 2.4f}, {cx, cy + 2.6f}};
         g.FillPolygon(&b, p, 3);
     }
     void star(Gdiplus::Graphics &g, float cx, float cy, float r, Color c, bool solid) {
@@ -1752,7 +1753,7 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
         auto p = decode(view.v, view.host, false);
         lcd(g, kInput.x, p.in, view.v[Sync] >= .5, view.v[Sync] >= .5 && !view.host);
         lcd(g, kOutput.x, p.out, false, false);
-        if (focus >= tClickIn && !menuOpen()) {
+        if (keyboard && focus >= tClickIn && !menuOpen()) {
             bool dark = focus <= tClickOut || focus == tRhythm || focus == tCharBank;
             focusRing(g, targetBox(focus), dark ? Color(178, 230, 222, 205) : argb(kInk, .7f));
         }
@@ -2356,6 +2357,8 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             if (dbl && std::exchange(swallowDouble, false))
                 return 0; // second half of a click that closed an overlay
             swallowDouble = false;
+            if (std::exchange(keyboard, false))
+                invalidateAll();
             if (overlay == Overlay::Entry) {
                 finishEntry(true); // click outside accepts
                 return 0;
@@ -2641,6 +2644,8 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
         load(visible[size_t(to)], false); // audition without closing
     }
     void key(WPARAM k, bool shift, bool ctrl) {
+        if (!std::exchange(keyboard, true))
+            invalidateAll();
         if (overlay == Overlay::Entry) {
             if (k == VK_RETURN)
                 finishEntry(true);
