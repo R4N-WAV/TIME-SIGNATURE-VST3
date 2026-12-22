@@ -44,8 +44,9 @@ int main(int argc, char **argv) {
         auto data = LockResource(LoadResource(module, r));
         DWORD size = SizeofResource(module, r);
         std::vector<std::set<uint64_t>> seen[2]{std::vector<std::set<uint64_t>>(letters.size()), std::vector<std::set<uint64_t>>(letters.size())};
-        float apart = 0, wider = 0;
-        wchar_t worst = 0;
+        // Per letter, the closest GDI+ load counts: a bad load says nothing about the reader.
+        std::vector<float> closest(letters.size(), 1e9f);
+        int wrong = 0;
         for (int load = 0; load < 20; ++load) {
             Gdiplus::PrivateFontCollection all;
             Gdiplus::FontFamily family[1];
@@ -54,26 +55,28 @@ int main(int argc, char **argv) {
                 return puts("font did not load"), 1;
             Outlines gdi, own;
             gdi.use(family), own.use(family, data, size);
+            int off = 0;
             for (size_t i = 0; i < letters.size(); ++i) {
                 auto &a = gdi.glyph(letters[i]);
                 auto &b = own.glyph(letters[i]);
                 seen[0][i].insert(hash(*a.path, a.advance)), seen[1][i].insert(hash(*b.path, b.advance));
                 Gdiplus::RectF x, y;
                 a.path->GetBounds(&x), b.path->GetBounds(&y);
-                float d = std::max({std::fabs(x.X - y.X), std::fabs(x.Y - y.Y), std::fabs(x.GetRight() - y.GetRight()), std::fabs(x.GetBottom() - y.GetBottom())});
-                if (d > apart)
-                    apart = d, worst = letters[i];
-                wider = std::max(wider, std::fabs(a.advance - b.advance));
+                float d = std::max({std::fabs(x.X - y.X), std::fabs(x.Y - y.Y), std::fabs(x.GetRight() - y.GetRight()), std::fabs(x.GetBottom() - y.GetBottom()), std::fabs(a.advance - b.advance)});
+                closest[i] = std::min(closest[i], d), off += d > 25;
             }
+            if (off && !wrong++)
+                printf("font %d, load %d: GDI+ is off for %d letters; 'n' advance %.0f with %d points, the reader %.0f with %d\n", id, load, off,
+                       gdi.glyph(L'n').advance, gdi.glyph(L'n').path->GetPointCount(), own.glyph(L'n').advance, own.glyph(L'n').path->GetPointCount());
         }
+        float apart = *std::max_element(closest.begin(), closest.end());
         size_t varied[2]{};
         for (int k = 0; k < 2; ++k)
             for (auto &s : seen[k])
                 varied[k] += s.size() > 1;
-        printf("font %d, %zu letters, 20 loads: GDI+ gave more than one outline for %zu, the editor's reader for %zu; "
-               "largest difference between them %.1f of 1000 units at U+%04X, advance %.1f\n",
-               id, letters.size(), varied[0], varied[1], apart, unsigned(worst), wider);
-        bad += varied[1] != 0 || apart > 25 || wider > 25;
+        printf("font %d, %zu letters, 20 loads: GDI+ wrong on %d loads, more than one outline for %zu letters; the editor's reader: %zu; "
+               "the reader against GDI+'s good loads: %.1f of 1000 units\n", id, letters.size(), wrong, varied[0], varied[1], apart);
+        bad += varied[1] != 0 || apart > 25;
     }
     puts(bad ? "FAILED" : "PASS");
     return bad;

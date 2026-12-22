@@ -1,5 +1,5 @@
 // Owner audition renders (Data Pack §10.2) through the current engine, clicks off.
-//   g++ -std=c++20 -O3 -Isrc tests/audition.cpp -o build/audition && build/audition build/audition
+//   g++ -std=c++20 -O3 -DRELEASE=1 -Isrc -Ibuild tests/audition.cpp -o build/audition-tool && build/audition-tool build/audition
 // Writes technical/*.wav (untouched 32-bit float) and listening/*.wav (pairs trimmed to equal RMS
 // within 0.2 dB, both lowered together if needed for headroom). Source material is synthetic: an
 // original 120 BPM drum loop with distinct kick, snare and hat voices plus a mono 808 line.
