@@ -20,6 +20,7 @@ int main(int argc, char **argv) {
         e.prepare(fs);
         Grid g;
         Settings p;
+        p.revision = 0; // beta.3 vectors run on the frozen sound revision
         g.update(p);
         int L = e.latency();
         for (int i = 0; i < fs; ++i) {
@@ -81,6 +82,7 @@ int main(int argc, char **argv) {
     e.prepare(48000);
     Grid g;
     Settings p;
+    p.revision = 0;
     p.out = {7, 8};
     p.character = true;
     p.chop = .28;
@@ -103,6 +105,7 @@ int main(int argc, char **argv) {
         for (int pass = 0; pass < 3; ++pass) {
             e.reset();
             p = {};
+            p.revision = 0;
             if (pass)
                 p.out = {7, 8};
             if (pass == 2) {

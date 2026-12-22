@@ -12,7 +12,7 @@ SOURCES=$(addprefix pluginterfaces/base/,coreiids funknown ustring conststringta
  public.sdk/source/common/commoniids public.sdk/source/common/pluginview public.sdk/source/main/pluginfactory public.sdk/source/main/dllmain
 OBJ=$(addprefix $(W)/obj/,$(addsuffix .o,$(SOURCES)))
 ASSETS=$(wildcard assets/studio/*.png assets/fonts/*.ttf) assets/Expanded.ttf assets/brand/4_black.png
-.PHONY: plugin host test installer studio measure probe sdk version
+.PHONY: plugin host test installer studio measure probe study latency present sdk version
 sdk: $(OBJ)
 $(W)/obj/%.o: $(W)/%.cpp
 	@mkdir -p $(@D)
@@ -22,11 +22,13 @@ test:
 	$(W)/check
 	g++ -std=c++20 -O2 -Wall -Wextra tests/beta3.cpp -o $(W)/beta3
 	$(W)/beta3
+	g++ -std=c++20 -O2 -Wall -Wextra tests/beta4.cpp -o $(W)/beta4
+	$(W)/beta4
 	python3 tests/layout.py --manifest
 probe:
 	g++ -std=c++20 -O3 tests/probe.cpp -o $(W)/probe
 	$(W)/probe $(OUTDIR)
-$(W)/%.o: src/%.cpp src/Plugin.h src/Engine.h src/Version.h
+$(W)/%.o: src/%.cpp src/Plugin.h src/Engine.h src/Legacy.h src/Version.h
 	$(CCW) $(FLAGS) -Iassets/studio -c $< -o $@
 plugin: $(OBJ) $(W)/Plugin.o $(W)/Editor.o $(W)/resources.o
 	$(CCW) -shared -static -Wl,--gc-sections $^ -o $(W)/Ringo-symbols.vst3 -lgdi32 -lgdiplus -lole32 -luuid -lwinmm -lshlwapi -lcomdlg32 -lshell32
@@ -43,6 +45,14 @@ studio:
 measure:
 	g++ -std=c++20 -O3 tests/measure.cpp -o $(W)/measure
 	$(W)/measure $(INPUT)
+# Comparisons behind docs/beta4: not gates.
+study:
+	g++ -std=c++20 -O3 tests/study.cpp -o $(W)/study
+	$(W)/study
+latency:
+	python3 tests/latency.py
+present:
+	$(CCW) -std=c++20 -O2 -static tests/present.cpp -o $(W)/present.exe -lgdi32
 version:
 	@echo $(VERSION) $(VERSION_DOTTED)
 

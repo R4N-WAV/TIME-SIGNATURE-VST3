@@ -32,6 +32,7 @@ struct Capture {
 };
 static Capture run(Settings p, int fs, double seconds, Source src, double bpm = 120,
                    std::function<void(int, Settings &)> automate = nullptr) {
+    p.revision = 0; // beta.3 vectors run on the frozen sound revision (tests/beta4.cpp has the new ones)
     static std::map<int, std::unique_ptr<Engine>> engines;
     auto &e = engines[fs];
     if (!e) {

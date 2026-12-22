@@ -10,6 +10,7 @@
 #include <cmath>
 #include <complex>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 using namespace ringo;
@@ -33,12 +34,14 @@ static const int FS = 48000;
 static Engine engine;
 static bool prepared = false;
 static const char *outdir = nullptr;
+static int revision = 1; // RINGO_REVISION=0 reproduces the beta.3 numbers
 
 template <class Source> static Render render(Settings p, Source src, double seconds = 12, double bpm = 120) {
     if (!prepared) {
         engine.prepare(FS);
         prepared = true;
     }
+    p.revision = revision;
     engine.reset();
     Grid g;
     g.update(p);
@@ -137,6 +140,8 @@ static double fundamentalDB(const std::vector<float> &x, double f) {
 int main(int argc, char **argv) {
     if (argc > 1)
         outdir = argv[1];
+    if (auto *r = getenv("RINGO_REVISION"))
+        revision = atoi(r);
     Settings init;
     auto meter = [](Settings p, int n, int d, bool fit) {
         p.out = {n, d};

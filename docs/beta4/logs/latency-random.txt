@@ -1,0 +1,23 @@
+variant                                  A                           B                           C                        wide                      random   starved decisions
+                changed / samples % / peak  changed / samples % / peak  changed / samples % / peak  changed / samples % / peak  changed / samples % / peak
+cut24                0/12   0.000        0       0/12   0.000        0       0/12   0.000        0       0/72   0.000        0       0/600   0.000        0               0
+cut20                0/12   0.000        0       5/12   7.862     1.09       8/12   2.198      0.7       0/72   0.000        0      77/600   2.432     1.88               0
+decoupled20          0/12   0.000        0       0/12   0.000        0       2/12   0.144   0.0122       0/72   0.000        0      17/600   0.225     1.21            1386
+cut22                0/12   0.000        0       3/12   2.852     1.09       6/12   2.070      0.7       0/72   0.000        0      51/600   1.326     1.88               0
+decoupled22          0/12   0.000        0       0/12   0.000        0       0/12   0.000        0       0/72   0.000        0       6/600   0.161     1.21             502
+cut23                0/12   0.000        0       0/12   0.000        0       5/12   1.693      0.7       0/72   0.000        0      25/600   0.728     1.88               0
+decoupled23          0/12   0.000        0       0/12   0.000        0       0/12   0.000        0       0/72   0.000        0       3/600   0.053     1.18             278
+first changed cases of the decoupled candidate:
+  decoupled20: C 8/12 swing 0.0 fit 1 chop 0.88 245 BPM 
+  decoupled20: C 8/12 swing 0.8 fit 1 chop 0.88 245 BPM 
+  decoupled20: random 13/12 swing -0.4 fit 1 chop 0.50 276 BPM 
+  decoupled22: random 10/12 swing 0.2 fit 1 chop 1.00 128 BPM 
+  decoupled22: random 4/8 swing 0.6 fit 1 chop 1.00 192 BPM 
+  decoupled22: random 11/8 swing -0.2 fit 0 chop 1.00 256 BPM 
+  decoupled23: random 10/12 swing 0.2 fit 1 chop 1.00 128 BPM 
+  decoupled23: random 4/8 swing 0.6 fit 1 chop 1.00 192 BPM 
+  decoupled23: random 4/16 swing -0.5 fit 0 chop 1.00 116 BPM 
+
+real	5m53.593s
+user	19m42.585s
+sys	0m9.163s
