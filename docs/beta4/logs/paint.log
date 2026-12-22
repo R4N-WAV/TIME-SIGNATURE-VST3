@@ -1,0 +1,20 @@
+Processor: AMD EPYC 7763 64-Core Processor                
+100%: 1002 clipped paints, 0 wrong, worst 0 pixels, 599040 pixels compared each time
+      120 changed frames: 0 differ from a full rebuild, 0 blank
+      150 frames while playing: 0 with a displaced panel
+125%: 1008 clipped paints, 0 wrong, worst 0 pixels, 786432 pixels compared each time
+      120 changed frames: 0 differ from a full rebuild, 0 blank
+      150 frames while playing: 0 with a displaced panel
+150%: 1008 clipped paints, 0 wrong, worst 0 pixels, 786432 pixels compared each time
+      120 changed frames: 0 differ from a full rebuild, 0 blank
+      150 frames while playing: 0 with a displaced panel
+175%: 1008 clipped paints, 0 wrong, worst 0 pixels, 786432 pixels compared each time
+      120 changed frames: 0 differ from a full rebuild, 0 blank
+      150 frames while playing: 0 with a displaced panel
+200%: 1008 clipped paints, 0 wrong, worst 0 pixels, 786432 pixels compared each time
+      120 changed frames: 0 differ from a full rebuild, 0 blank
+      150 frames while playing: 0 with a displaced panel
+PAINT PASS
+   first wrong paint: 215044 pixels after invalidating (43,77)-(917,313) (207,343)-(397,401)
+100%: 21 clipped paints, 21 wrong, worst 215044 pixels, 599040 pixels compared each time
+PAINT FAILED

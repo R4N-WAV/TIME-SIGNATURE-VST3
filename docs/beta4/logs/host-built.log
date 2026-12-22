@@ -1,0 +1,21 @@
+Loaded D:\a\TIME-SIGNATURE-VST3\TIME-SIGNATURE-VST3\build\Ringo.vst3
+PE CompanyName=4 Audio ProductVersion=1.0.0-beta.4 numeric=1.0.0.4
+Factory: 4 Audio · Ringo · 1.0.0-beta.4 · Fx|Tools · class ID unchanged
+State restored, legacy imported, truncated and invalid rejected
+1ch loop wrap, in-place neutral and 7/8 passed, difference 25738.2
+2ch loop wrap, in-place neutral and 7/8 passed, difference 25738.2
+Automation ramp and parameter flush passed
+Editor opened and closed 100 times
+64 preset changes passed
+- char in
+- process then first paint
+- editor capture
+- bypass
+- rocker
+- knobs
+- picker
+- character
+- browser
+- scaling
+Editor and control changes passed
+PASS

@@ -1,0 +1,39 @@
+SHA256 digest of downloaded artifact is 81ae9da847a118265277cf04cc8c7e02d339405fc2c49de7ded8dc5c11e67104
+Upgrading from 1.0.0-beta.3
+Installer: Ringo-1.0.0-beta.4-win-x64-setup.exe
+Installed C:\Program Files\Common Files\VST3\Ringo.vst3\Contents\x86_64-win\Ringo.vst3 SHA256 97AF47CFAE735D313424DF1EB039408A55F78A8A471F43F9B7F364E28D22B354
+CompanyName=4 Audio ProductName=Ringo ProductVersion=1.0.0-beta.4 FileVersion=1.0.0.4
+100%  old crop    glass         rcPaint y [103,237)  wrong pixels   93532  y=107 shows row 390, y=233 shows row 516, y=370 shows row 370
+100%  old crop    console+input rcPaint y [77,401)  wrong pixels  217284  y=107 shows row 252, y=233 shows row 378, y=370 shows row 515
+100%  full frame  glass         rcPaint y [103,237)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+100%  full frame  console+input rcPaint y [77,401)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+100%  section     glass         rcPaint y [103,237)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+100%  section     console+input rcPaint y [77,401)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+125%  old crop    glass         rcPaint y [129,296)  wrong pixels  143620  y=107 shows row 389, y=233 shows row 515, y=370 shows row 376
+125%  old crop    console+input rcPaint y [96,501)  wrong pixels  303214  y=107 shows row 254, y=233 shows row 380, y=370 shows row 516
+125%  full frame  glass         rcPaint y [129,296)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 369
+125%  full frame  console+input rcPaint y [96,501)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 369
+125%  section     glass         rcPaint y [129,296)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 369
+125%  section     console+input rcPaint y [96,501)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 369
+150%  old crop    glass         rcPaint y [155,355)  wrong pixels  165400  y=107 shows row 389, y=233 shows row 514, y=370 shows row 480
+150%  old crop    console+input rcPaint y [116,601)  wrong pixels  362951  y=107 shows row 251, y=233 shows row 377, y=370 shows row 514
+150%  full frame  glass         rcPaint y [155,355)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 370
+150%  full frame  console+input rcPaint y [116,601)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 370
+150%  section     glass         rcPaint y [155,355)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 370
+150%  section     console+input rcPaint y [116,601)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 370
+200%  old crop    glass         rcPaint y [207,473)  wrong pixels  202426  y=107 shows row 391, y=233 shows row 517, y=370 shows row 370
+200%  old crop    console+input rcPaint y [155,768)  wrong pixels  471008  y=107 shows row 269, y=233 shows row 395, y=370 shows row 532
+200%  full frame  glass         rcPaint y [207,473)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+200%  full frame  console+input rcPaint y [155,768)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+200%  section     glass         rcPaint y [207,473)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+200%  section     console+input rcPaint y [155,768)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+PASS
+font 2, 101 letters, 20 loads: GDI+ wrong on 0 loads (up to 0 of 1000 units), 0 letters varied; the editor's reader within 0 units, 0 varied
+font 3, 101 letters, 20 loads: GDI+ wrong on 13 loads (up to 600 of 1000 units), 101 letters varied; the editor's reader within 0 units, 0 varied
+PASS
+PE CompanyName=4 Audio ProductVersion=1.0.0-beta.4 numeric=1.0.0.4
+PASS
+PE CompanyName=4 Audio ProductVersion=1.0.0-beta.4 numeric=1.0.0.4
+PASS
+SHA256 digest of uploaded artifact zip is b648868969050ea0ed3b16fd56dbcac3aea3a87561d8fcd7c7e551044e746bcf
+SHA256 digest of uploaded artifact zip is 83cad804c5e1f300ed500e75066cc316d82f29da2637fd5511ed9ca42c68f123

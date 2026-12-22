@@ -1,0 +1,102 @@
+g++ -std=c++20 -O3 -Wall -Wextra tests/engine.cpp -o build/check
+build/check
+44100 Hz latency 1058 null, overlap, stereo and 28 grid events OK
+48000 Hz latency 1152 null, overlap, stereo and 28 grid events OK
+88200 Hz latency 2117 null, overlap, stereo and 28 grid events OK
+96000 Hz latency 2304 null, overlap, stereo and 28 grid events OK
+192000 Hz latency 4608 null, overlap, stereo and 28 grid events OK
+60s DSP wall time 2.63708 s, checksum 189365
+g++ -std=c++20 -O2 -Wall -Wextra tests/beta4.cpp -o build/beta4
+build/beta4
+# legacy
+ok    44100 Hz: revision 0 equals the beta.3 engine bit for bit under automation, clicks on (0 of 396900 frames differ)
+ok    48000 Hz: revision 0 equals the beta.3 engine bit for bit under automation, clicks on (0 of 432000 frames differ)
+ok    88200 Hz: revision 0 equals the beta.3 engine bit for bit under automation, clicks on (0 of 793800 frames differ)
+ok    96000 Hz: revision 0 equals the beta.3 engine bit for bit under automation, clicks on (0 of 864000 frames differ)
+ok    176400 Hz: revision 0 equals the beta.3 engine bit for bit under automation, clicks on (0 of 1587600 frames differ)
+ok    192000 Hz: revision 0 equals the beta.3 engine bit for bit under automation, clicks on (0 of 1728000 frames differ)
+# thickness
+ok    held 180 Hz     overall +3.498, onset +3.495, body +3.499 dB; peak G 1.99/4.83/2.05/0.81 (worst deviation 0.003)
+ok    180 Hz bursts   overall -0.847, onset -0.656, body +1.252 dB; peak G 5.69/10.00/6.51/4.08 (worst deviation 0.006)
+ok    isolated burst: body gains 1.908 dB on the onset (≥ 1.5)
+ok    bursts + 7 kHz  overall -0.477, onset -0.631, body +0.566 dB; peak G 5.69/10.00/5.27/0.67 (worst deviation 0.006)
+ok    band 0 law: slope 0.550 dB/dB above the knee (ratio 2.22), 12 dB step 0.01 → 4.67 dB
+ok    band 1 law: slope 0.720 dB/dB above the knee (ratio 3.57), 12 dB step 0.01 → 6.12 dB
+ok    band 2 law: slope 0.560 dB/dB above the knee (ratio 2.27), 12 dB step 0.01 → 4.76 dB
+ok    band 3 law: slope 0.400 dB/dB above the knee (ratio 1.67), 12 dB step 0.01 → 3.40 dB
+ok       55 Hz +12 dB step: G peaks 6.81/10.00/6.96/0.02 dB, own band rises 4.35 dB (largest: band 1)
+ok      180 Hz +12 dB step: G peaks 6.82/10.00/6.98/2.53 dB, own band rises 5.18 dB (largest: band 1)
+ok     1200 Hz +12 dB step: G peaks 6.78/10.00/7.00/4.69 dB, own band rises 5.22 dB (largest: band 1)
+ok     8000 Hz +12 dB step: G peaks 0.00/4.16/7.00/4.68 dB, own band rises 4.05 dB (largest: band 2)
+ok    band 0 alone: G 3.50 dB, every other G exactly 0
+ok    band 1 alone: G 9.84 dB, every other G exactly 0
+ok    band 2 alone: G 5.25 dB, every other G exactly 0
+ok    band 3 alone: G 4.37 dB, every other G exactly 0
+ok    9 kHz over a hot kick moves -0.08 dB (no broadband pumping)
+ok    silence to −1 dBFS: finite, guard holds the peak at 1.000
+# colour
+ok    Colour   0%: H2 -357.01 H3 -162.82 H5 -162.73 dBc, fundamental +0.000 dB, DC -6000 dBFS
+ok    Colour  25%: H2 -52.74 H3 -51.68 H5 -89.51 dBc, fundamental -0.085 dB, DC -193 dBFS
+ok    Colour  50%: H2 -37.15 H3 -37.66 H5 -67.48 dBc, fundamental -0.165 dB, DC -202 dBFS
+ok    Colour  75%: H2 -28.14 H3 -29.16 H5 -54.08 dBc, fundamental +0.060 dB, DC -205 dBFS
+ok    Colour 100%: H2 -22.23 H3 -23.43 H5 -44.94 dBc, fundamental +0.947 dB, DC -194 dBFS
+ok    17984 Hz at −6 dBFS, Colour 100%: worst line -118.84 dBFS at 6336 Hz (≤ −115)
+ok    opposite channels at full: mono sum -334.9 dB below the side (≤ −90)
+ok    left-only input never reaches the right, equal channels stay equal (left H2 -28.8 dBc, dual H2 -22.8 dBc)
+# travel
+ok    Colour    100%: change -0.51 dB (model -0.51), matched difference -6.92 dB (model -6.92), 0 samples above .95 (model 0)
+ok    Thickness 100%: change -1.87 dB (model -1.87), matched difference -10.24 dB (model -10.24), 7 samples above .95 (model 7)
+ok    Punch     100%: change -0.96 dB (model -0.96), matched difference -8.17 dB (model -8.17), 184 samples above .95 (model 184)
+ok    Clarity   100%: change -0.86 dB (model -0.86), matched difference -10.90 dB (model -10.90), 52 samples above .95 (model 52)
+ok    All       100%: change -1.26 dB (model -1.26), matched difference -8.09 dB (model -8.09), 0 samples above .95 (model 0)
+ok    Punch 100%: 0–10 ms over 40–120 ms +9.02 dB (beta.3 +4.70)
+ok    Clarity 100%: 4–12 kHz over 400–3500 Hz +3.96 dB (beta.3 +1.26)
+ok    Colour    difference at 10/25/50/75/100%: 0.016 0.061 0.158 0.270 0.441
+ok    Punch     difference at 10/25/50/75/100%: 0.050 0.119 0.221 0.308 0.384
+ok    Thickness difference at 10/25/50/75/100%: 0.041 0.098 0.186 0.265 0.337
+ok    Clarity   difference at 10/25/50/75/100%: 0.027 0.067 0.136 0.209 0.287
+ok    all 16 on/off combinations finite and within the guard
+# identity
+ok     44100 Hz neutral            null: output equals the delayed input exactly
+ok     44100 Hz Character at zero  null: output equals the delayed input exactly
+ok     44100 Hz bypass             null: output equals the delayed input exactly
+ok     44100 Hz Mix 0              null: output equals the delayed input exactly
+ok     48000 Hz neutral            null: output equals the delayed input exactly
+ok     48000 Hz Character at zero  null: output equals the delayed input exactly
+ok     48000 Hz bypass             null: output equals the delayed input exactly
+ok     48000 Hz Mix 0              null: output equals the delayed input exactly
+ok     96000 Hz neutral            null: output equals the delayed input exactly
+ok     96000 Hz Character at zero  null: output equals the delayed input exactly
+ok     96000 Hz bypass             null: output equals the delayed input exactly
+ok     96000 Hz Mix 0              null: output equals the delayed input exactly
+ok    192000 Hz neutral            null: output equals the delayed input exactly
+ok    192000 Hz Character at zero  null: output equals the delayed input exactly
+ok    192000 Hz bypass             null: output equals the delayed input exactly
+ok    192000 Hz Mix 0              null: output equals the delayed input exactly
+# clicks
+ok    990 Hz weak click: peak 0.09619 → 0.26765, energy +11.42 dB, silent after 24 ms
+ok    1320 Hz weak click: peak 0.09832 → 0.27067, energy +11.41 dB, silent after 24 ms
+ok    44100 Hz 4/4→7/8 input clock : 18 onsets, worst error 0.00 samples
+ok    44100 Hz 4/4→7/8 output clock: 36 onsets, worst error 0.00 samples
+ok    44100 Hz 4/4→7/8 both clocks : 36 onsets, worst error 0.00 samples
+ok    48000 Hz 4/4→7/8 input clock : 18 onsets, worst error 0.00 samples
+ok    48000 Hz 4/4→7/8 output clock: 36 onsets, worst error 0.00 samples
+ok    48000 Hz 4/4→7/8 both clocks : 36 onsets, worst error 0.00 samples
+ok    96000 Hz 4/4→7/8 input clock : 18 onsets, worst error 0.00 samples
+ok    96000 Hz 4/4→7/8 output clock: 36 onsets, worst error 0.00 samples
+ok    96000 Hz 4/4→7/8 both clocks : 36 onsets, worst error 0.00 samples
+ok    downbeat carries 1485 Hz (39.5) and 1760 Hz (39.4), peak 0.572; the next output pulse is 1320 Hz
+ok    program and click sum linearly below the guard (error 3e-08)
+ok    switching a clock off mid-click fades in 1 ms without a step (largest 0.044)
+ok    999 BPM 32/32 on both clocks: peak 0.579, largest step 0.127
+ok    bar origin +1 quarter from PPQ −4: every fourth input click accents beat two of the zero grid (12 clicks)
+ok    starting half a pulse late clicks on the next pulse (sample 12000)
+# robust
+ok    switching beta.3 → beta.4 crossfades without a step (largest 0.0117, steady 0.0117)
+ok    switching beta.4 → beta.3 crossfades without a step (largest 0.0117, steady 0.0091)
+ok    10 minutes of random edits, NaN, infinity and 3e38: output always finite (2844 faults contained)
+ok    after a rate change the neutral path is exact again
+
+PASS
+python3 tests/layout.py --manifest
+manifest: Layout.h and face.json agree, 33 elements

@@ -1,0 +1,32 @@
+== legacy
+ok    192000 Hz: revision 0 equals the beta.3 engine bit for bit under automation, clicks on (0 of 1728000 frames differ)
+
+PASS
+== thickness
+ok    silence to −1 dBFS: finite, guard holds the peak at 1.000
+
+PASS
+== colour
+ok    left-only input never reaches the right, equal channels stay equal (left H2 -28.8 dBc, dual H2 -22.8 dBc)
+
+PASS
+== travel
+ok    all 16 on/off combinations finite and within the guard
+
+PASS
+== identity
+ok    192000 Hz Mix 0              null: output equals the delayed input exactly
+
+PASS
+== clicks
+ok    starting half a pulse late clicks on the next pulse (sample 12000)
+
+PASS
+== robust
+ok    after a rate change the neutral path is exact again
+
+PASS
+== b3
+ok    Gate 50% open duty 0.520 (target .52)
+
+PASS

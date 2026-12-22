@@ -1,0 +1,25 @@
+100%  old crop    glass         rcPaint y [103,237)  wrong pixels   93532  y=107 shows row 390, y=233 shows row 516, y=370 shows row 370
+100%  old crop    console+input rcPaint y [77,401)  wrong pixels  217284  y=107 shows row 252, y=233 shows row 378, y=370 shows row 515
+100%  full frame  glass         rcPaint y [103,237)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+100%  full frame  console+input rcPaint y [77,401)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+100%  section     glass         rcPaint y [103,237)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+100%  section     console+input rcPaint y [77,401)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+125%  old crop    glass         rcPaint y [129,296)  wrong pixels  143620  y=107 shows row 389, y=233 shows row 515, y=370 shows row 376
+125%  old crop    console+input rcPaint y [96,501)  wrong pixels  303214  y=107 shows row 254, y=233 shows row 380, y=370 shows row 516
+125%  full frame  glass         rcPaint y [129,296)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 369
+125%  full frame  console+input rcPaint y [96,501)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 369
+125%  section     glass         rcPaint y [129,296)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 369
+125%  section     console+input rcPaint y [96,501)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 369
+150%  old crop    glass         rcPaint y [155,355)  wrong pixels  165400  y=107 shows row 389, y=233 shows row 514, y=370 shows row 480
+150%  old crop    console+input rcPaint y [116,601)  wrong pixels  362951  y=107 shows row 251, y=233 shows row 377, y=370 shows row 514
+150%  full frame  glass         rcPaint y [155,355)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 370
+150%  full frame  console+input rcPaint y [116,601)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 370
+150%  section     glass         rcPaint y [155,355)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 370
+150%  section     console+input rcPaint y [116,601)  wrong pixels       0  y=107 shows row 106, y=233 shows row 232, y=370 shows row 370
+200%  old crop    glass         rcPaint y [207,473)  wrong pixels  202426  y=107 shows row 391, y=233 shows row 517, y=370 shows row 370
+200%  old crop    console+input rcPaint y [155,768)  wrong pixels  471008  y=107 shows row 269, y=233 shows row 395, y=370 shows row 532
+200%  full frame  glass         rcPaint y [207,473)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+200%  full frame  console+input rcPaint y [155,768)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+200%  section     glass         rcPaint y [207,473)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+200%  section     console+input rcPaint y [155,768)  wrong pixels       0  y=107 shows row 107, y=233 shows row 233, y=370 shows row 370
+PASS

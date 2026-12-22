@@ -1,0 +1,8 @@
+Processor: AMD EPYC 7763 64-Core Processor                
+BAR CAPTURED
+100%: largest ink-box difference 1 px, top stroke 1 px (kit 1), mean difference 4.82/255, black on glass 13.1:1 at the first percentile, 100.0 % at or above 4.5:1
+125%: largest ink-box difference 1 px, top stroke 1 px (kit 1), mean difference 7.36/255, black on glass 13.1:1 at the first percentile, 100.0 % at or above 4.5:1
+150%: largest ink-box difference 1 px, top stroke 2 px (kit 2), mean difference 12.02/255, black on glass 13.1:1 at the first percentile, 100.0 % at or above 4.5:1
+175%: largest ink-box difference 1 px, top stroke 2 px (kit 2), mean difference 7.45/255, black on glass 13.1:1 at the first percentile, 100.0 % at or above 4.5:1
+200%: largest ink-box difference 1 px, top stroke 2 px (kit 2), mean difference 4.99/255, black on glass 13.1:1 at the first percentile, 100.0 % at or above 4.5:1
+BAR PASS

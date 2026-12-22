@@ -1,0 +1,35 @@
+Processor: INTEL(R) XEON(R) PLATINUM 8573C
+Memory per instance without editor: 4.9 MB
+worst case, editor closed            64 frames: median   106.9  p99   157.9  p99.9   195.4  max   393.8 us =  14.7 % of 1333 us at p99.9
+worst case, editor closed           128 frames: median   219.3  p99   326.8  p99.9   361.9  max   419.8 us =  13.6 % of 2667 us at p99.9
+worst case, editor closed           256 frames: median   435.6  p99   639.7  p99.9   713.6  max   747.5 us =  13.4 % of 5333 us at p99.9
+worst case, editor closed           512 frames: median   867.0  p99  1207.3  p99.9  1298.9  max  1356.0 us =  12.2 % of 10667 us at p99.9
+eight instances in series           256 frames: median  3563.9  p99  5076.8  p99.9  5437.6  max  5483.3 us = 102.0 % of 5333 us at p99.9
+Allocator, lock and file calls inside 3000 callbacks under automation: 0 (6 imports watched)
+worst case, editor open 100 %        64 frames: median   108.2  p99   180.3  p99.9   379.2  max   418.2 us =  28.4 % of 1333 us at p99.9
+Editor 100 %: tick + paint median 1.79 ms, p99 2.76 ms, max 2.95 ms; memory growth over 360 frames 0.38 MB
+Preset menu open 100 %: tick + paint median 11.83 ms, p99 14.34 ms
+worst case, editor open 150 %        64 frames: median   106.1  p99   170.1  p99.9   417.7  max   449.4 us =  31.3 % of 1333 us at p99.9
+Editor 150 %: tick + paint median 2.48 ms, p99 3.07 ms, max 3.25 ms; memory growth over 360 frames -0.73 MB
+Preset menu open 150 %: tick + paint median 16.87 ms, p99 18.87 ms
+worst case, editor open 200 %        64 frames: median   106.0  p99   160.1  p99.9   418.2  max   482.7 us =  31.4 % of 1333 us at p99.9
+Editor 200 %: tick + paint median 3.08 ms, p99 3.75 ms, max 4.01 ms; memory growth over 360 frames 0.16 MB
+Preset menu open 200 %: tick + paint median 22.74 ms, p99 23.61 ms
+p99.9 of one worst-case instance stays at or below 14.7 % of the buffer time (target 25 %)
+BENCH DONE
+beta.3 for comparison
+Memory per instance without editor: 4.8 MB
+worst case, editor closed            64 frames: median    75.1  p99   118.0  p99.9   143.1  max   192.7 us =  10.7 % of 1333 us at p99.9
+worst case, editor closed           128 frames: median   151.6  p99   221.7  p99.9   261.6  max   287.1 us =   9.8 % of 2667 us at p99.9
+worst case, editor closed           256 frames: median   302.4  p99   435.7  p99.9   500.3  max   604.4 us =   9.4 % of 5333 us at p99.9
+worst case, editor closed           512 frames: median   608.9  p99   872.5  p99.9   971.6  max  1055.2 us =   9.1 % of 10667 us at p99.9
+eight instances in series           256 frames: median  2438.7  p99  3589.7  p99.9  3975.4  max  4188.9 us =  74.5 % of 5333 us at p99.9
+Allocator, lock and file calls inside 3000 callbacks under automation: 0 (6 imports watched)
+worst case, editor open 100 %        64 frames: median    74.7  p99   124.5  p99.9   235.9  max   401.4 us =  17.7 % of 1333 us at p99.9
+Editor 100 %: tick + paint median 3.03 ms, p99 3.46 ms, max 4.28 ms; memory growth over 360 frames 0.56 MB
+worst case, editor open 150 %        64 frames: median    75.2  p99   125.6  p99.9   294.7  max   329.1 us =  22.1 % of 1333 us at p99.9
+Editor 150 %: tick + paint median 8.94 ms, p99 9.76 ms, max 12.81 ms; memory growth over 360 frames 0.02 MB
+worst case, editor open 200 %        64 frames: median    75.2  p99   129.4  p99.9   298.5  max   353.8 us =  22.4 % of 1333 us at p99.9
+Editor 200 %: tick + paint median 3.01 ms, p99 3.64 ms, max 3.79 ms; memory growth over 360 frames -0.20 MB
+p99.9 of one worst-case instance stays at or below 10.7 % of the buffer time (target 25 %)
+BENCH DONE

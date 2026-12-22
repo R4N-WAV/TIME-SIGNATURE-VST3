@@ -1,0 +1,3 @@
+font 2, 101 letters, 20 loads: GDI+ wrong on 0 loads (up to 0 of 1000 units), 0 letters varied; the editor's reader within 0 units, 0 varied
+font 3, 101 letters, 20 loads: GDI+ wrong on 13 loads (up to 600 of 1000 units), 101 letters varied; the editor's reader within 0 units, 0 varied
+PASS

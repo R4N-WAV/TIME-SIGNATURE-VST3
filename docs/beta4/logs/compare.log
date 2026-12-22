@@ -1,0 +1,8 @@
+Processor: AMD EPYC 7763 64-Core Processor                
+beta.3 project 0: 0 of 742032 samples differ (level -17.6 dBFS)
+beta.3 project 1: 0 of 743582 samples differ (level -18.3 dBFS)
+beta.3 project 2: 0 of 744652 samples differ (level -21.4 dBFS)
+beta.3 project 3: 0 of 734802 samples differ (level -23.9 dBFS)
+beta.3 project 4: 0 of 714298 samples differ (level -16.7 dBFS)
+beta.3 project 5: 0 of 721694 samples differ (level -27.6 dBFS)
+COMPARE PASS
