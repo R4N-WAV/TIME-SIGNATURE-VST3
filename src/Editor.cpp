@@ -1719,37 +1719,44 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
         float sum = 0;
         for (int i = 0; i <= r; ++i)
             kernel[size_t(i)] = float(std::exp(-.5 * i * i / (sigma * sigma))), sum += kernel[size_t(i)] * (i ? 2 : 1);
-        for (int pass = 0; pass < 2; ++pass) {
+        for (int pass = 0; pass < 2; ++pass) { // whole rows at a time: the inner loops vectorise
             auto &from = pass ? t : a;
             auto &to = pass ? a : t;
-            for (int y = 0; y < gh; ++y)
-                for (int x = 0; x < gw; ++x)
-                    for (int k = 0; k < 3; ++k) {
-                        float v = 0;
-                        for (int i = -r; i <= r; ++i) {
-                            int u = pass ? x : clamp(x + i, 0, gw - 1), w = pass ? clamp(y + i, 0, gh - 1) : y;
-                            v += from[(size_t(w) * gw + u) * 3 + k] * kernel[size_t(std::abs(i))];
-                        }
-                        to[(size_t(y) * gw + x) * 3 + k] = v / sum;
-                    }
-        }
-        double rad = 160 * 3.14159265358979 / 180, dx = std::sin(rad), dy = -std::cos(rad), length = W * dx + H * dy;
-        int edge = std::max(1, int(scale + .01)); // the inset 1 px rule
-        for (int y = 0; y < H; ++y)
-            for (int x = 0; x < W; ++x) {
-                const float *q = &a[(size_t(y / cell) * gw + x / cell) * 3];
-                double fill = (ink::kFillArgb >> 24) / 255., sheen = (ink::kSheenArgb >> 24) / 255. * std::max(0., 1 - ((x + .5) * dx + (y + .5) * dy) / length / .4);
-                bool rule = x < edge || y < edge || x >= W - edge || y >= H - edge;
-                uint32_t p = 0xFF000000u;
-                for (int k = 0; k < 3; ++k) {
-                    double v = q[k] + ((ink::kFillArgb >> (16 - 8 * k) & 255) - q[k]) * fill;
-                    v += (255 - v) * sheen;
-                    if (rule)
-                        v *= 1 - ink::kEdgeOpacity;
-                    p |= uint32_t(clamp(int(v + .5), 0, 255)) << (16 - 8 * k);
+            std::fill(to.begin(), to.end(), 0.f);
+            const int n = gw * 3;
+            std::vector<float> line(size_t(gw + 2 * r) * 3);
+            for (int y = 0; y < gh; ++y) {
+                float *out = &to[size_t(y) * n];
+                if (!pass)
+                    for (int x = -r; x < gw + r; ++x)
+                        std::copy_n(&from[(size_t(y) * gw + clamp(x, 0, gw - 1)) * 3], 3, &line[size_t(x + r) * 3]);
+                for (int i = -r; i <= r; ++i) {
+                    const float k = kernel[size_t(std::abs(i))] / sum, *in = pass ? &from[size_t(clamp(y + i, 0, gh - 1)) * n] : &line[size_t(i + r) * 3];
+                    for (int x = 0; x < n; ++x)
+                        out[x] += in[x] * k;
                 }
-                frame.px[size_t(y0 + y) * cw + x0 + x] = p;
             }
+        }
+        // fill over the blurred face, then the 160° sheen that fades out at 40 %, then the inset 1 px rule
+        const float fillAlpha = float(ink::kFillArgb >> 24) / 255, sheenAlpha = float(ink::kSheenArgb >> 24) / 255;
+        for (size_t i = 0; i < a.size(); ++i)
+            a[i] += (float(ink::kFillArgb >> (16 - 8 * (i % 3)) & 255) - a[i]) * fillAlpha;
+        const double rad = 160 * 3.14159265358979 / 180, dx = std::sin(rad), dy = -std::cos(rad), length = (W * dx + H * dy) * .4;
+        const int edge = std::max(1, int(scale + .01));
+        for (int y = 0; y < H; ++y) {
+            uint32_t *to = &frame.px[size_t(y0 + y) * cw + x0];
+            const float *row = &a[size_t(y / cell) * gw * 3];
+            const float start = float(1 - (.5 * dx + (y + .5) * dy) / length), step = float(dx / length);
+            const bool ruled = y < edge || y >= H - edge;
+            for (int x = 0; x < W; row += 3)
+                for (int k = 0; k < cell && x < W; ++k, ++x) {
+                    float sheen = sheenAlpha * std::max(0.f, start - step * float(x)), keep = (1 - sheen);
+                    if (ruled || x < edge || x >= W - edge)
+                        keep *= 1 - ink::kEdgeOpacity, sheen *= 1 - ink::kEdgeOpacity;
+                    float white = 255 * sheen + .5f;
+                    to[x] = 0xFF000000u | uint32_t(row[0] * keep + white) << 16 | uint32_t(row[1] * keep + white) << 8 | uint32_t(row[2] * keep + white);
+                }
+        }
     }
     void kitText(Gdiplus::Graphics &g, const wstring &s, TFont f, float x, float y, float h, float track, int align, float room, float alpha = 1, bool stamped = false) {
         if (!stamped)

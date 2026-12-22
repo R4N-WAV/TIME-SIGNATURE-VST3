@@ -906,6 +906,21 @@ static int benchTest(Module &m, bool current) {
         if (current)
             CHECK(p99 < 33 && double(memory()) - double(warm) < 2 * 1048576);
         (void)start;
+        if (current) { // every frame blurs the moving face behind the preset menu again
+            w.click(300, 20), frame.clear();
+            for (int i = 0; i < 150; ++i) {
+                in.block(512);
+                LARGE_INTEGER a, b, f;
+                QueryPerformanceCounter(&a);
+                w.tick(), w.update();
+                GdiFlush();
+                QueryPerformanceCounter(&b), QueryPerformanceFrequency(&f);
+                frame.push_back(double(b.QuadPart - a.QuadPart) / double(f.QuadPart));
+            }
+            std::sort(frame.begin(), frame.end());
+            printf("Preset menu open %3.0f %%: tick + paint median %.2f ms, p99 %.2f ms\n", s * 100, frame[75] * 1000, frame[147] * 1000);
+            CHECK(frame[147] * 1000 < 33);
+        }
         w.close(), in.close();
     }
     printf("p99.9 of one worst-case instance stays at or below %.1f %% of the buffer time (target 25 %%)\n", target * 100);
