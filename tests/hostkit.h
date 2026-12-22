@@ -403,8 +403,23 @@ static int reopenTest(Factory f) {
             for (int k = 0; k < int(std::min(p.size(), first.size())); ++k)
                 if (p[size_t(k)] != first[size_t(k)])
                     x0 = std::min(x0, k % width), x1 = std::max(x1, k % width), y0 = std::min(y0, k / width), y1 = std::max(y1, k / width);
-            if (!bad++)
-                printf("   editor %d (opened at %d %%): %zu pixels in (%d,%d)-(%d,%d)\n", i, 100 + i % 5 * 25, d, x0, y0, x1, y1);
+            if (bad++ < 6) {
+                printf("   editor %d (opened at %d %%): %zu pixels in (%d,%d)-(%d,%d), rows", i, 100 + i % 5 * 25, d, x0, y0, x1, y1);
+                for (int y = y0, shown = 0; y <= y1 && shown < 12; ++y) {
+                    int n = 0;
+                    for (int x = 0; x < width; ++x)
+                        n += p[size_t(y) * width + x] != first[size_t(y) * width + x];
+                    if (n)
+                        printf(" %d:%d", y, n), ++shown;
+                }
+                v.send(kProbeRebuild, 0, 0), v.update();
+                auto again = v.pixels(q);
+                printf("; rebuilt from nothing: %zu from the first, %zu from this one; e.g.", differ(again, first), differ(again, p));
+                for (size_t k = 0, shown = 0; k < p.size() && shown < 5; ++k)
+                    if (p[k] != first[k] && ++shown)
+                        printf(" %06x/%06x", p[k], first[k]);
+                puts("");
+            }
         }
         v.close();
     }
@@ -544,7 +559,7 @@ static int menuTest(Factory f) {
         w.click(300, 20);
         shot("browser");
         w.click(100, 163), w.key(VK_DOWN), w.key(VK_UP), w.key(VK_ESCAPE);
-        w.click(300, 20), w.click(212, 116), w.click(212, 116), w.key(VK_ESCAPE); // favourite on, off
+        w.click(300, 20), w.click(199, 116), w.click(199, 116), w.key(VK_ESCAPE); // favourite on, off
         in.set(Gate, .75);
         DeleteFileW(saved.c_str());
         w.click(300, 20), w.click(640, 433), w.type(L"zz ringo test save");

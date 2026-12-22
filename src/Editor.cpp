@@ -1281,14 +1281,14 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
                 add(Item::Key, categoryBox(i), iCategory + 1 + i, i < 0 ? L"All" : i < 6 ? categories[i] : L"User",
                     category == i && search.text.empty(), !search.text.empty());
             int current = currentEntry();
-            for (int k = 0; k < rowsVisible * columns() && scroll + k < int(visible.size()); ++k) {
-                int index = visible[size_t(scroll + k)];
-                add(Item::Preset, rowBox(k), iPreset + k, entries[size_t(index)].name, index == current);
-            }
+            for (int k = 0; k < rowsVisible * columns(); ++k)
+                if (int at = cellAt(k); at >= 0) {
+                    int index = visible[size_t(at)];
+                    add(Item::Preset, rowBox(k), iPreset + k, entries[size_t(index)].name, index == current);
+                }
             bool fac = slot().preset >= 0;
-            const wchar_t *acts[] = {L"SAVE AS…", L"RENAME", L"DELETE", L"SHOW FOLDER"};
             for (int i = 0; i < 4; ++i)
-                add(Item::Key, actionBox(i), iAction + i, acts[i], false, (fac || currentEntry() < 0) && (i == 1 || i == 2));
+                add(Item::Key, actionBox(i), iAction + i, kActions[i], false, (fac || currentEntry() < 0) && (i == 1 || i == 2));
         }
         return out;
     }
@@ -1367,41 +1367,19 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             text(g, it.label, font(lib->narrowText, 14.f), float(b.x + kPad - 4 + kGutter), float(b.y), float(b.h), ink, .02f, 0,
                  b.w - kGutter - 2.f * kPad + 8, it.on);
             break;
-        case Item::Preset: {
-            int index = visible[size_t(scroll + it.id - iPreset)];
-            auto &e = entries[size_t(index)];
-            if (hot || focused || it.on || index == selected)
-                solid(g, b, 3, cream(hot ? .16f : .10f));
-            bool fav = isFavourite(e);
-            if (fav || hot)
-                star(g, b.x + 12.f, cy, 5, fav ? argb(kAmber) : cream(.5f), fav);
-            if (it.on)
-                dot(g, b.x + 29.f, cy, 3);
-            float tail = 0;
-            if (!search.text.empty()) {
-                auto small = font(lib->narrowText, 9.5f);
-                wstring c = upper(e.category < 6 ? categories[e.category] : L"User");
-                tail = textWidth(c, small, .06f) + 10;
-                text(g, c, small, float(b.x + b.w - 8), float(b.y), float(b.h), cream(.62f), .06f, 2);
-            }
-            text(g, it.label + (it.on && edited(view.v) ? L" *" : L""), mono, b.x + 40.f, float(b.y), float(b.h), ink, 0, 0, b.w - 48 - tail, it.on);
-            break;
-        }
         case Item::Field: {
             solid(g, b, 4, Color(255, 22, 21, 19));
             bool active = focusItem < 0 || focused;
             outline(g, b, 0, 4, draftInvalid && it.id == iField ? Color(255, 232, 84, 38) : active ? cream(.75f) : cream(.35f));
-            bool empty = it.label.empty() && overlay == Overlay::Browser;
-            wstring s = empty ? L"Search" : it.label;
+            wstring s = it.label;
             float room = b.w - 24.f;
             while (s.size() > 1 && textWidth(s, mono) > room) // the end being typed stays in view
                 s.erase(0, 1);
-            const Field &f = overlay == Overlay::Browser ? search : field;
             float w = textWidth(s, mono);
-            if (f.all && !empty)
+            if (field.all)
                 fill(g, b.x + 8.f, b.y + 5.f, w + 4, b.h - 10.f, argb(kAmber, .30f));
-            text(g, s, mono, b.x + 10.f, float(b.y), float(b.h), empty ? cream(.55f) : draftInvalid ? Color(255, 255, 150, 110) : cream());
-            if (active && !empty && blink)
+            text(g, s, mono, b.x + 10.f, float(b.y), float(b.h), draftInvalid ? Color(255, 255, 150, 110) : cream());
+            if (active && blink)
                 fill(g, b.x + 11.f + w, b.y + 6.f, 1, b.h - 12.f, argb(kAmber));
             return;
         }
@@ -1412,8 +1390,6 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             outline(g, b, 0, 4, it.on ? argb(kAmber, .85f) : cream(it.disabled ? .16f : .32f));
             if (it.kind == Item::Close)
                 cross(g, cx, cy, ink);
-            else if (it.kind == Item::Star)
-                star(g, cx, cy, 6, it.on ? argb(kAmber) : ink, it.on);
             else if (it.kind == Item::Cell) {
                 text(g, it.label, font(lib->monoText, 12.f), cx, b.y + 5.f, b.h - 5.f, it.on ? cream() : cream(.72f), 0, 1, b.w - 2.f, it.on);
                 if (it.on)
@@ -1436,37 +1412,9 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
     void drawOverlay(Gdiplus::Graphics &g) {
         auto ui = font(lib->narrowText, 11.5f), note = font(lib->narrowText, 11.f), head = font(lib->narrowText, 10.f);
         const Values &v = view.v;
-        if (dialogOpen()) { // the Browser stays visible underneath
-            auto real = overlay;
-            int h = hoverItem, f = focusItem;
-            overlay = Overlay::Browser, hoverItem = -1, focusItem = 9999;
-            drawOverlay(g);
-            overlay = real, hoverItem = h, focusItem = f;
-            solid(g, browserBox(), 6, Color(120, 12, 11, 10));
-        }
         Box p = overlayBox();
         panel(g, p);
-        if (overlay == Overlay::Browser) {
-            Box c0 = categoryBox(-1), r0 = rowBox(0);
-            text(g, L"CATEGORY", head, float(c0.x + 2), float(c0.y - 24), 22, cream(.62f), .1f);
-            fill(g, float(c0.x + categoryWidth()), p.y + menu::kLayoutHeaderHeight, 1, p.h - menu::kLayoutHeaderHeight - menu::kLayoutFooterHeight, cream(.18f));
-            wstring section = !search.text.empty() ? std::to_wstring(visible.size()) + (visible.size() == 1 ? L" MATCH" : L" MATCHES")
-                              : category < 0 ? wstring(L"ALL PRESETS") : category < 6 ? upper(categories[category]) : wstring(L"USER");
-            text(g, section, head, float(r0.x + 2), float(r0.y - 22), 22, cream(.62f), .1f);
-            int per = rowsVisible * columns();
-            if (visible.empty())
-                text(g, tab == 3 ? L"No favourites yet. Click the star beside a preset." : L"Nothing here.", font(lib->narrowText, 14.f),
-                     float(r0.x + 8), float(r0.y), 24, cream(.7f), .02f);
-            if (int(visible.size()) > per) {
-                float frac = float(per) / visible.size(), pos = float(scroll) / visible.size(), track = float(rowsVisible * 24);
-                fill(g, p.x + p.w - 6.f, r0.y + pos * track, menu::kLayoutScrollBarWidth, frac * track, cream(.55f));
-            }
-        } else if (overlay == Overlay::Name) {
-            text(g, renaming ? L"RENAME PRESET" : L"SAVE PRESET AS", ui, float(p.x + kPad), float(p.y + 12), 20, cream(), .1f);
-        } else if (overlay == Overlay::Delete) {
-            text(g, L"DELETE USER PRESET", ui, float(p.x + kPad), float(p.y + 12), 20, cream(), .1f);
-            text(g, slot().name, font(lib->monoText, 13.f), float(p.x + kPad), float(p.y + 42), 28, cream(), 0, 0, p.w - 2.f * kPad);
-        } else if (overlay == Overlay::Input || overlay == Overlay::Output) {
+        if (overlay == Overlay::Input || overlay == Overlay::Output) {
             bool output = overlay == Overlay::Output;
             text(g, output ? L"OUTPUT SIGNATURE" : L"INPUT SIGNATURE", ui, float(p.x + 16), float(p.y + 10), 18, cream(), .1f);
             int n, d;
@@ -1544,42 +1492,53 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
     }
     int categoryWidth() const { return clamp(int(browserBox().w * menu::kLayoutCategoryWidthFraction), 104, 170); }
     int columns() const { return browserBox().w >= menu::kLayoutTwoColumnListFromWidth ? 2 : 1; }
-    Box rowBox(int slotIndex) const {
-        Box s = browserBox();
-        int left = s.x + int(menu::kLayoutPadX) + categoryWidth() + 11;
-        int width = s.x + s.w - int(menu::kLayoutPadX) - left;
-        int col = slotIndex / rowsVisible, row = slotIndex % rowsVisible, cw = width / columns();
-        return {left + col * cw, s.y + int(menu::kLayoutHeaderHeight + menu::kLayoutSectionHeadHeight) + row * int(menu::kLayoutRowHeight),
-                cw - 6, int(menu::kLayoutRowHeight) - 2};
+    // Two columns read down the first, then the second; both scroll together by whole rows.
+    int perColumn() const { return std::max(1, (int(visible.size()) + columns() - 1) / columns()); }
+    int maxScroll() const { return std::max(0, perColumn() - rowsVisible); }
+    int cellAt(int k) const { // visible cell -> place in the list, or -1
+        int row = scroll + k % rowsVisible, at = k / rowsVisible * perColumn() + row;
+        return row < perColumn() && at < int(visible.size()) ? at : -1;
     }
+    void reveal(int at) {
+        if (at >= 0 && at < int(visible.size())) {
+            int row = at % perColumn();
+            scroll = clamp(row < scroll ? row : row >= scroll + rowsVisible ? row - rowsVisible + 1 : scroll, 0, maxScroll());
+        }
+    }
+    int listTop() const { return browserBox().y + int(menu::kLayoutHeaderHeight + menu::kLayoutSectionHeadHeight); }
+    Box rowBox(int k) const {
+        Box s = browserBox();
+        int left = s.x + categoryWidth(), w = (s.w - categoryWidth()) / columns();
+        return {left + k / rowsVisible * w, listTop() + k % rowsVisible * int(menu::kLayoutRowHeight), w, int(menu::kLayoutRowHeight)};
+    }
+    // Kit keys are as wide as their label plus 12 px on each side.
+    int keyWidth(const wchar_t *s) { return int(std::lround(textWidth(s, font(lib->narrowText, bar::kFontUiSize), bar::kFontUiTrackingEm) + bar::kFontUiSize * bar::kFontUiTrackingEm)) + 24; }
     Box searchBox() const {
         Box s = browserBox();
-        return {s.x + int(menu::kLayoutPadX), s.y + 8, clamp(int(s.w * menu::kLayoutSearchWidthFraction), 130, 260), 22};
+        return {s.x + int(menu::kLayoutPadX), s.y + 6, clamp(int(s.w * menu::kLayoutSearchWidthFraction), int(menu::kLayoutSearchMinWidth), int(menu::kLayoutSearchMaxWidth)), int(bar::kControlHeight)};
     }
-    Box tabBox(int i) const {
+    Box tabBox(int i) {
         Box q = searchBox();
-        static const int w[] = {44, 72, 52, 34};
-        int x = q.x + q.w + 14;
+        const wchar_t *names[] = {L"ALL", L"FACTORY", L"USER"};
+        int x = q.x + q.w + 6;
         for (int k = 0; k < i; ++k)
-            x += w[k] + 6;
-        return {x, q.y, w[i], 22};
+            x += keyWidth(names[k]) + 6;
+        return {x, q.y + 2, i < 3 ? keyWidth(names[i]) : 37, int(menu::kLayoutTabHeight)};
     }
     Box closeBox() const {
         Box s = browserBox();
-        return {s.x + s.w - 10 - 30, s.y + 8, 30, 22};
+        return {s.x + s.w - int(menu::kLayoutPadX) - 35, s.y + 8, 35, int(menu::kLayoutTabHeight)};
     }
     Box categoryBox(int i) const { // −1 = ALL, 0…5 factory, 6 USER
-        Box s = browserBox();
-        return {s.x + int(menu::kLayoutPadX), s.y + int(menu::kLayoutHeaderHeight + menu::kLayoutSectionHeadHeight) + (i + 1) * 24,
-                categoryWidth() - 6, 22};
+        return {browserBox().x, listTop() + (i + 1) * int(menu::kLayoutRowHeight), categoryWidth() - 1, int(menu::kLayoutRowHeight)};
     }
-    Box actionBox(int i) const {
+    static constexpr const wchar_t *kActions[] = {L"SAVE AS…", L"RENAME", L"DELETE", L"SHOW FOLDER"};
+    Box actionBox(int i) {
         Box s = browserBox();
-        static const int w[] = {84, 70, 66, 104};
         int x = s.x + s.w - int(menu::kLayoutPadX);
         for (int k = 3; k >= i; --k)
-            x -= w[k] + (k < 3 ? 6 : 0);
-        return {x, s.y + s.h - int(menu::kLayoutFooterHeight) + 6, w[i], 22};
+            x -= keyWidth(kActions[k]) + (k < 3 ? 4 : 0);
+        return {x, s.y + s.h - int(menu::kLayoutFooterHeight) + 6, keyWidth(kActions[i]), int(menu::kLayoutActionHeight)};
     }
     bool isFavourite(const Entry &e) const {
         wstring key = e.factory >= 0 ? L"F:" + e.name : L"U:" + e.name;
@@ -1645,7 +1604,7 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
                 continue;
             visible.push_back(i);
         }
-        scroll = clamp(scroll, 0, std::max(0, int(visible.size()) - rowsVisible * columns()));
+        scroll = clamp(scroll, 0, maxScroll());
     }
     int currentEntry() const {
         for (int i = 0; i < int(entries.size()); ++i) {
@@ -1660,9 +1619,7 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
         search = Field{};
         scanPresets();
         selected = currentEntry();
-        int k = int(std::find(visible.begin(), visible.end(), selected) - visible.begin());
-        if (k < int(visible.size()))
-            scroll = std::max(0, k - rowsVisible * columns() + 1);
+        reveal(int(std::find(visible.begin(), visible.end(), selected) - visible.begin()));
     }
     // Make a preset the active slot's content, with the sound it was saved with.
     void adopt(const wstring &n, int factoryIndex, const Values &v, int r) {
@@ -1716,6 +1673,199 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             DeleteFileW(tmp.c_str());
         return ok;
     }
+    // ------------------------------------------------------------ preset menu: the kit's Browser sheet, not Ringo's console
+    // rules/PRESET_MENU_SPEC.md v1.3.0 and reference/preset_menu/menu.js, dark ink on frosted glass like the bar.
+    // The name and delete panels open from it and wear the same surface.
+    bool presetMenu() const { return overlay == Overlay::Browser || dialogOpen(); }
+    void frosted(Box b) {
+        namespace ink = menu::darkInk;
+        int x0 = dp(b.x), y0 = dp(b.y), W = std::min(dp(b.x + b.w), cw) - x0, H = std::min(dp(b.y + b.h), ch) - y0;
+        auto over = [](uint32_t d, uint32_t c, double a) {
+            uint32_t o = 0xFF000000u;
+            for (int k : {16, 8, 0}) {
+                double q = d >> k & 255;
+                o |= uint32_t(clamp(int(q + ((c >> k & 255) - q) * a + .5), 0, 255)) << k;
+            }
+            return o;
+        };
+        // soft shadow to the lower right, outside the sheet
+        double s = ink::kShadowBlur / 2 * scale * std::sqrt(2.), sx = x0 + ink::kShadowX * scale, sy = y0 + ink::kShadowY * scale;
+        int reach = int(std::ceil(ink::kShadowBlur * 1.5 * scale));
+        std::vector<double> ax(size_t(cw), 0.);
+        for (int x = 0; x < cw; ++x)
+            ax[size_t(x)] = .5 * (std::erf((x + .5 - sx) / s) - std::erf((x + .5 - sx - W) / s));
+        for (int y = std::max(0, y0 - reach); y < std::min(ch, y0 + H + reach + int(3 * scale)); ++y) {
+            double ay = .5 * (std::erf((y + .5 - sy) / s) - std::erf((y + .5 - sy - H) / s)) * (ink::kShadowArgb >> 24) / 255.;
+            for (int x = std::max(0, x0 - reach); x < std::min(cw, x0 + W + reach + int(3 * scale)); ++x)
+                if (x < x0 || x >= x0 + W || y < y0 || y >= y0 + H)
+                    frame.px[size_t(y) * cw + x] = over(frame.px[size_t(y) * cw + x], ink::kShadowArgb & 0xFFFFFF, ay * ax[size_t(x)]);
+        }
+        // 6 px backdrop blur. Only 5 % of it shows through the fill, so it is computed on a grid of small cells.
+        int cell = std::max(1, int(2 * scale)), gw = (W + cell - 1) / cell, gh = (H + cell - 1) / cell;
+        std::vector<float> a(size_t(gw) * gh * 3), t(a.size());
+        for (int y = 0; y < gh; ++y)
+            for (int x = 0; x < gw; ++x) {
+                uint32_t p = frame.px[size_t(y0 + std::min(H - 1, y * cell + cell / 2)) * cw + x0 + std::min(W - 1, x * cell + cell / 2)];
+                for (int k = 0; k < 3; ++k)
+                    a[(size_t(y) * gw + x) * 3 + k] = float(p >> (16 - 8 * k) & 255);
+            }
+        double sigma = menu::kSurfacesBackdropBlur * scale / cell;
+        int r = int(std::ceil(2.5 * sigma));
+        std::vector<float> kernel(size_t(r) + 1);
+        float sum = 0;
+        for (int i = 0; i <= r; ++i)
+            kernel[size_t(i)] = float(std::exp(-.5 * i * i / (sigma * sigma))), sum += kernel[size_t(i)] * (i ? 2 : 1);
+        for (int pass = 0; pass < 2; ++pass) {
+            auto &from = pass ? t : a;
+            auto &to = pass ? a : t;
+            for (int y = 0; y < gh; ++y)
+                for (int x = 0; x < gw; ++x)
+                    for (int k = 0; k < 3; ++k) {
+                        float v = 0;
+                        for (int i = -r; i <= r; ++i) {
+                            int u = pass ? x : clamp(x + i, 0, gw - 1), w = pass ? clamp(y + i, 0, gh - 1) : y;
+                            v += from[(size_t(w) * gw + u) * 3 + k] * kernel[size_t(std::abs(i))];
+                        }
+                        to[(size_t(y) * gw + x) * 3 + k] = v / sum;
+                    }
+        }
+        double rad = 160 * 3.14159265358979 / 180, dx = std::sin(rad), dy = -std::cos(rad), length = W * dx + H * dy;
+        int edge = std::max(1, int(scale + .01)); // the inset 1 px rule
+        for (int y = 0; y < H; ++y)
+            for (int x = 0; x < W; ++x) {
+                const float *q = &a[(size_t(y / cell) * gw + x / cell) * 3];
+                double fill = (ink::kFillArgb >> 24) / 255., sheen = (ink::kSheenArgb >> 24) / 255. * std::max(0., 1 - ((x + .5) * dx + (y + .5) * dy) / length / .4);
+                bool rule = x < edge || y < edge || x >= W - edge || y >= H - edge;
+                uint32_t p = 0xFF000000u;
+                for (int k = 0; k < 3; ++k) {
+                    double v = q[k] + ((ink::kFillArgb >> (16 - 8 * k) & 255) - q[k]) * fill;
+                    v += (255 - v) * sheen;
+                    if (rule)
+                        v *= 1 - ink::kEdgeOpacity;
+                    p |= uint32_t(clamp(int(v + .5), 0, 255)) << (16 - 8 * k);
+                }
+                frame.px[size_t(y0 + y) * cw + x0 + x] = p;
+            }
+    }
+    void kitText(Gdiplus::Graphics &g, const wstring &s, TFont f, float x, float y, float h, float track, int align, float room, float alpha = 1, bool stamped = false) {
+        if (!stamped)
+            text(g, s, f, x, y, h, Color(BYTE((bar::darkInk::kTextShadowArgb >> 24) * alpha), 255, 255, 255), track, align, room, false, bar::darkInk::kTextShadowY);
+        text(g, s, f, x, y, h, stamped ? argb(menu::darkInk::kStampText) : argb(kInk, alpha), track, align, room);
+    }
+    void kitCut(Gdiplus::Graphics &g, Box b, float grow, const Color *fillColor, const Color *line) {
+        auto st = g.Save();
+        g.ResetTransform();
+        Gdiplus::GraphicsPath p;
+        float t = float(stroke(bar::kStroke));
+        deviceKey(p, b.x - grow, b.y - grow, b.w + 2 * grow, b.h + 2 * grow, line ? t / 2 : 0);
+        if (fillColor) {
+            Gdiplus::SolidBrush f(*fillColor);
+            g.FillPath(&f, &p);
+        }
+        if (line) {
+            Gdiplus::Pen pen(*line, t);
+            g.DrawPath(&pen, &p);
+        }
+        g.Restore(st);
+    }
+    void kitItem(Gdiplus::Graphics &g, const Item &it) {
+        Box b = it.box;
+        bool hot = hoverItem == it.id && !it.disabled, focused = focusItem == it.id;
+        const Color ink = argb(kInk), soft = argb(kInk, bar::kHoverFillOpacity), ring = argb(kInk, bar::kFocusOpacity);
+        auto ui = font(lib->narrowText, bar::kFontUiSize), mono = font(lib->monoText, bar::kFontPresetSize), small = font(lib->narrowText, 10.f);
+        float x = float(b.x), y = float(b.y), w = float(b.w), h = float(b.h), cx = x + w / 2, cy = y + h / 2;
+        bool category = overlay == Overlay::Browser && it.id >= iCategory && it.id < iCategory + 8;
+        if (it.kind == Item::Preset || category) {
+            bool marked = it.kind == Item::Preset && visible[size_t(cellAt(it.id - iPreset))] == selected;
+            if (it.on)
+                kitCut(g, b, 0, &ink, nullptr);
+            else if (hot || marked)
+                kitCut(g, b, 0, &soft, nullptr);
+            if (category)
+                kitText(g, upper(it.label), ui, x + 31, y, h, bar::kFontUiTrackingEm, 0, w - 45, 1, it.on);
+            else {
+                auto &e = entries[size_t(visible[size_t(cellAt(it.id - iPreset))])];
+                if (isFavourite(e)) {
+                    Gdiplus::SolidBrush led(argb(kAmber));
+                    PointF p[] = {{x + 14, cy - 4.5f}, {x + 20.6f, cy - 4.5f}, {x + 23, cy + 4.5f}, {x + 16.4f, cy + 4.5f}};
+                    g.FillPolygon(&led, p, 4);
+                }
+                float tail = 0;
+                if (!search.text.empty()) {
+                    wstring c = upper(e.category < 6 ? categories[e.category] : L"User");
+                    tail = textWidth(c, small, bar::kFontUiTrackingEm) + 8;
+                    kitText(g, c, small, x + w - 14, y, h, bar::kFontUiTrackingEm, 2, 1e9f, .55f, it.on);
+                }
+                kitText(g, it.label + (it.on && edited(view.v) ? L" *" : L""), mono, x + 31, y, h, 0, 0, w - 45 - tail, 1, it.on);
+            }
+        } else if (it.kind == Item::Field) {
+            bool searching = overlay == Overlay::Browser, empty = it.label.empty() && searching;
+            const Color paper = argb(menu::darkInk::kSearchFillArgb);
+            kitCut(g, b, 0, &paper, &ink);
+            const Field &f = searching ? search : field;
+            wstring s = empty ? L"Search" : it.label;
+            while (s.size() > 1 && textWidth(s, mono) > w - 30) // the end being typed stays in view
+                s.erase(0, 1);
+            float tw = textWidth(s, mono);
+            if (f.all && !empty)
+                fill(g, x + 12, y + 5, tw + 4, h - 10, soft);
+            kitText(g, s, mono, x + 14, y, h, 0, 0, 1e9f, empty ? .5f : 1);
+            if ((focusItem < 0 || focused) && !empty && blink)
+                fill(g, x + 15 + tw, y + 6, 1, h - 12, ink);
+        } else {
+            float alpha = it.disabled ? bar::kDisabledOpacity : 1;
+            const Color line = argb(kInk, alpha);
+            kitCut(g, b, 0, it.on ? &ink : hot ? &soft : nullptr, &line);
+            Color c = it.on ? argb(menu::darkInk::kStampText) : line;
+            if (it.kind == Item::Close)
+                cross(g, cx, cy, c);
+            else if (it.kind == Item::Star)
+                star(g, cx, cy, 5.5f, c, true);
+            else
+                kitText(g, upper(it.label), ui, cx, y, h, bar::kFontUiTrackingEm, 1, 1e9f, alpha, it.on);
+        }
+        if (focused)
+            kitCut(g, b, bar::kFocusOffset, nullptr, &ring);
+    }
+    void drawPresetMenu() {
+        auto real = overlay;
+        int hovered = hoverItem, focusedItem = focusItem;
+        if (dialogOpen()) // the sheet stays visible underneath
+            overlay = Overlay::Browser, hoverItem = -1, focusItem = 9999;
+        Box s = browserBox();
+        frosted(s);
+        auto head = font(lib->narrowText, menu::kLayoutSectionHeadSize);
+        onFrame([&](Gdiplus::Graphics &g) {
+            const Color line = argb(kInk, menu::kLayoutDividerOpacity);
+            float top = float(s.y) + menu::kLayoutHeaderHeight, listX = float(s.x + categoryWidth());
+            fill(g, listX - 1, top, 1, s.h - menu::kLayoutHeaderHeight - menu::kLayoutFooterHeight, line);
+            fill(g, float(s.x), s.y + s.h - menu::kLayoutFooterHeight, float(s.w), 1, line);
+            wstring section = !search.text.empty() ? std::to_wstring(visible.size()) + (visible.size() == 1 ? L" MATCH" : L" MATCHES")
+                              : category < 0 ? wstring(L"ALL") : category < 6 ? upper(categories[category]) : wstring(L"USER");
+            for (int i = 0; i < 2; ++i) // section heads sit 3 px above the rows
+                kitText(g, i ? section : L"CATEGORY", head, i ? listX + 14 : s.x + 14.f, top + 9, 10, bar::kFontUiTrackingEm, 0, 1e9f, menu::kLayoutSectionHeadOpacity);
+            for (auto &it : items())
+                kitItem(g, it);
+            if (maxScroll() > 0) {
+                float hb = menu::kLayoutSectionHeadHeight + rowsVisible * menu::kLayoutRowHeight, hi = menu::kLayoutSectionHeadHeight + perColumn() * menu::kLayoutRowHeight;
+                float size = std::max(16.f, (hb - 4) * hb / hi), travel = hb - 4 - size;
+                fill(g, s.x + s.w - 4.f, top + 2 + travel * float(scroll) / float(maxScroll()), menu::kLayoutScrollBarWidth, size, argb(kInk, menu::kLayoutScrollBarOpacity));
+            }
+        });
+        overlay = real, hoverItem = hovered, focusItem = focusedItem;
+        if (!dialogOpen())
+            return;
+        Box p = dialogBox();
+        frosted(p);
+        onFrame([&](Gdiplus::Graphics &g) {
+            kitText(g, overlay == Overlay::Delete ? L"DELETE USER PRESET" : renaming ? L"RENAME PRESET" : L"SAVE PRESET AS", head, p.x + 14.f, p.y + 12.f, 20,
+                    bar::kFontUiTrackingEm, 0, 1e9f, menu::kLayoutSectionHeadOpacity);
+            if (overlay == Overlay::Delete)
+                kitText(g, slot().name, font(lib->monoText, bar::kFontPresetSize), p.x + 14.f, p.y + 42.f, 28, 0, 0, p.w - 28.f);
+            for (auto &it : items())
+                kitItem(g, it);
+        });
+    }
     // ------------------------------------------------------------ one frame
     void capture() {
         proc.live.read(lastLive); // keeps the previous block when the audio thread is mid-publish
@@ -1743,12 +1893,22 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
         renderBar();
         std::memcpy(frame.px, layer.data(), layer.size() * 4);
         drawTrace();
+        onFrame([&](Gdiplus::Graphics &g) { drawFace(g); });
+        if (presetMenu())
+            drawPresetMenu();
+    }
+    // GDI+ on the frame. Everything it draws is finished when this returns, so raw pixels may follow.
+    template <class Draw> void onFrame(Draw draw) {
         Gdiplus::Bitmap target(cw, ch, cw * 4, PixelFormat32bppRGB, (BYTE *)frame.px);
         Gdiplus::Graphics g(&target);
         g.SetPageUnit(Gdiplus::UnitPixel);
         g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
         g.SetPixelOffsetMode(Gdiplus::PixelOffsetModeHalf);
         g.ScaleTransform(float(scale), float(scale));
+        draw(g);
+        g.Flush(Gdiplus::FlushIntentionSync);
+    }
+    void drawFace(Gdiplus::Graphics &g) {
         displayArea(g);
         auto p = decode(view.v, view.host, false);
         lcd(g, kInput.x, p.in, view.v[Sync] >= .5, view.v[Sync] >= .5 && !view.host);
@@ -1757,7 +1917,7 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             bool dark = focus <= tClickOut || focus == tRhythm || focus == tCharBank;
             focusRing(g, targetBox(focus), dark ? Color(178, 230, 222, 205) : argb(kInk, .7f));
         }
-        if (menuOpen())
+        if (menuOpen() && !presetMenu())
             drawOverlay(g);
     }
     // Size every device buffer to the client area. The host's content scale decides the logical scale; a host that
@@ -2098,8 +2258,8 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             if (id == iClose)
                 return closeOverlay();
             if (id >= iPreset) {
-                int index = visible[size_t(scroll + id - iPreset)];
-                if (x >= 0 && x < it.box.x + 22)
+                int index = visible[size_t(cellAt(id - iPreset))];
+                if (x >= it.box.x + 10 && x < it.box.x + 27) // the favourite mark's place
                     return toggleFavourite(index);
                 return load(index, true);
             }
@@ -2500,7 +2660,7 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             int px = int(pt.x / scale), py = int(pt.y / scale);
             double notches = GET_WHEEL_DELTA_WPARAM(a) / double(WHEEL_DELTA);
             if (overlay == Overlay::Browser) {
-                scroll = clamp(scroll - int(notches * 3), 0, std::max(0, int(visible.size()) - rowsVisible * columns()));
+                scroll = clamp(scroll - int(notches * 3), 0, maxScroll());
                 invalidateAll();
                 return 0;
             }
@@ -2617,13 +2777,13 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
         // Browser
         if (k == VK_RETURN)
             return closeOverlay();
-        int per = rowsVisible * columns(), count = int(visible.size());
+        int count = int(visible.size());
         int at = int(std::find(visible.begin(), visible.end(), selected) - visible.begin()), to = -1;
         if (k == VK_UP || k == VK_LEFT || k == VK_DOWN || k == VK_RIGHT) {
-            int step = k == VK_LEFT || k == VK_RIGHT ? rowsVisible : 1;
+            int step = k == VK_LEFT || k == VK_RIGHT ? perColumn() : 1;
             to = at >= count ? 0 : at + (k == VK_DOWN || k == VK_RIGHT ? step : -step);
         } else if (k == VK_PRIOR || k == VK_NEXT)
-            to = at >= count ? 0 : at + (k == VK_NEXT ? per : -per);
+            to = at >= count ? 0 : at + (k == VK_NEXT ? rowsVisible : -rowsVisible);
         else if (k == VK_HOME || k == VK_END)
             to = k == VK_HOME ? 0 : count - 1;
         else {
@@ -2640,7 +2800,7 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
         if (!count)
             return;
         to = clamp(to, 0, count - 1), focusItem = -1;
-        scroll = to < scroll ? to : to >= scroll + per ? to - per + 1 : scroll;
+        reveal(to);
         load(visible[size_t(to)], false); // audition without closing
     }
     void key(WPARAM k, bool shift, bool ctrl) {
