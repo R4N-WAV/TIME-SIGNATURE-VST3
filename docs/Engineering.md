@@ -1,8 +1,40 @@
-# Ringo 1.0.0-beta.3 · engineering notes
+# Ringo 1.0.0-beta.4 · engineering notes
 
 Drum-first causal slice processor, native Steinberg SingleComponentEffect, Win32/GDI+ editor, MinGW build. This
 document records the signal path, the reasons behind each beta.3 change and the evidence. Raw measurements:
 `docs/beta3/`. Release notes: `docs/RELEASE_NOTES.md`.
+
+## beta.4 at a glance
+
+Sound revision 1 is the beta.4 Character and clicks; revision 0 is the beta.3 code, frozen in `src/Legacy.h`. Rhythm, latency
+and routing are shared. The sections below describe the shared engine and revision 0; this one lists what revision 1
+and the new editor add. Evidence and rulings: `docs/beta4/README.md`.
+
+**Thickness** (`Body`): one-poles at 95, 400 and 3500 Hz split the linked signal into four bands that sum back to the
+input exactly. Each has a 2 ms power, a 400 ms reference, a relative threshold with an 8 dB knee, its own attack and
+release and a 160 ms recovery that returns part of the reduction as body. Above-knee slopes .55/.72/.56/.40 dB per dB.
+
+**Punch and Clarity**: fast/slow contrast with a lower floor and up to +10/−2.8 dB, −5 dB trim; Clarity moves 1.6 dB out of
+400–3500 Hz and adds up to 8 dB above it, less as the highs get louder, −2 dB trim.
+
+**Colour**: 8x oversampled as before, drive to 8, plus an even term that follows only what left and right have in common,
+so opposite channels never cancel in mono. An envelope-gated compensation returns up to 5 dB.
+
+**All four together** return up to 3 dB, in proportion to the product of the four knobs.
+
+**Clicks**: `gain · sin(2πft) · e^(−180t)` for 24 ms; input 990/1485 Hz, output 1320/1584/1760 Hz; two voices per clock,
+no lockout between clocks, coincident voices at 1/√2.
+
+**Switching revision** warms the incoming path for 200 ms and crossfades over 10 ms. The processor publishes what the editor
+shows as one block through a sequence lock; the callback never allocates, locks or touches files.
+
+**State**: the beta.3 format plus a tail `R4RV`, uint32 4, four codes (A current, A saved, B current, B saved). No
+tail means revision 0; a damaged tail rejects the whole load. User presets are version 2, 209 bytes, with one revision byte.
+
+**Editor** (`src/Editor.cpp`, `src/Surface.h`): face, bar, live display and overlays are composed into one DIB section of the
+client's exact size and copied with BitBlt at identical source and destination coordinates. A paint region only clips
+that copy. beta.3 cropped a top-down DIB in `StretchDIBits`, whose source origin is the bottom, so a partial repaint
+showed other rows. Time-driven changes happen in one 33 ms timer, never while painting.
 
 ## Timeline
 
@@ -94,6 +126,8 @@ worst normal case 13/8 at 8× with every Character stage at 100 %: median 505 µ
 10 667 µs block. Native Windows, FL Studio and ASIO timing remain to be measured on the owner's rig.
 
 ## Evidence and limits
+
+beta.4: see `docs/beta4/README.md`. What follows is the beta.3 record.
 
 Linux: `make test` (original engine assertions at 44.1–192 kHz, 36 beta.3 acceptance gates, manifest), ASan and
 UBSan with leak detection on both suites, `make probe`. Windows: the CI workflow installs the NSIS package on a

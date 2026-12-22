@@ -36,6 +36,7 @@ jobs:
             dist/*.exe
             build/host.exe
             build/present.exe
+            build/outlines.exe
             build/Ringo.vst3
             build/previous/*
       - uses: actions/upload-artifact@v4
@@ -73,6 +74,8 @@ jobs:
           Set-Location build
           ./present.exe | Tee-Object -FilePath present.log
           if ($LASTEXITCODE -ne 0) { throw "section presentation misplaced pixels" }
+          ./outlines.exe | Tee-Object -FilePath outlines.log
+          if ($LASTEXITCODE -ne 0) { throw "letter shapes vary" }
           ./host.exe | Tee-Object -FilePath host-built.log
           if ($LASTEXITCODE -ne 0) { throw "VST3 host failed on the built binary" }
           New-Item -ItemType Directory -Force captures | Out-Null

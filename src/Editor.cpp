@@ -117,7 +117,11 @@ struct Library {
                 *slots[i] = fam[0].Clone();
         }
         mark = decode(kMark);
-        narrowText.use(narrow), monoText.use(mono);
+        auto shapes = [](Outlines &o, Gdiplus::FontFamily *f, int id) {
+            auto r = FindResourceW(ghInst, MAKEINTRESOURCEW(id), RT_RCDATA);
+            o.use(f, r ? LockResource(LoadResource(ghInst, r)) : nullptr, r ? SizeofResource(ghInst, r) : 0);
+        };
+        shapes(narrowText, narrow, kFontNarrow), shapes(monoText, mono, kFontNarrow + 1);
         ok = mark && narrow && mono;
     }
     // Decode one render scale's face states and dial atlases on first use; the other scale stays packed.
@@ -1153,10 +1157,10 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             g.DrawPolygon(&pen, p, 10);
         }
     }
-    void cross(Gdiplus::Graphics &g, float cx, float cy, Color c) {
-        Gdiplus::Pen pen(c, 1.5f);
-        g.DrawLine(&pen, cx - 4, cy - 4, cx + 4, cy + 4);
-        g.DrawLine(&pen, cx + 4, cy - 4, cx - 4, cy + 4);
+    void cross(Gdiplus::Graphics &g, float cx, float cy, Color c, float r = 4, float width = 1.5f) {
+        Gdiplus::Pen pen(c, width);
+        g.DrawLine(&pen, cx - r, cy - r, cx + r, cy + r);
+        g.DrawLine(&pen, cx + r, cy - r, cx - r, cy + r);
     }
     // ------------------------------------------------------------ Ringo console: every surface the editor opens
     static constexpr uint32_t kConsoleFill = 0xFF2A2826, kConsoleKey = 0xFF383531, kCream = 0xFFE6DECD;
@@ -1818,7 +1822,7 @@ class Editor final : public CPluginView, public IPlugViewContentScaleSupport, pu
             kitCut(g, b, 0, it.on ? &ink : hot ? &soft : nullptr, &line);
             Color c = it.on ? argb(menu::darkInk::kStampText) : line;
             if (it.kind == Item::Close)
-                cross(g, cx, cy, c);
+                cross(g, cx, cy, c, 3.2f, 1.9f);
             else if (it.kind == Item::Star)
                 star(g, cx, cy, 5.5f, c, true);
             else

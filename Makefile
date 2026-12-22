@@ -61,6 +61,7 @@ latency:
 	python3 tests/latency.py
 present:
 	$(CCW) -std=c++20 -O2 -static tests/present.cpp -o $(W)/present.exe -lgdi32
+	$(CCW) -std=c++20 -O2 -static tests/outlines.cpp -o $(W)/outlines.exe -lgdiplus -lgdi32 -lole32
 version:
 	@echo $(VERSION) $(VERSION_DOTTED)
 

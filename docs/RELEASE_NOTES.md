@@ -1,3 +1,40 @@
+# Ringo 1.0.0-beta.4 · release notes
+
+Prerelease by 4 Audio, following 1.0.0-beta.3. Bundle name, vendor, category, class ID, the 25 parameters with their
+ranges and defaults, the 64 factory presets and the reported 24 ms latency are unchanged. Installing over an earlier
+build upgrades in place.
+
+## What changed
+
+| Area | beta.3 | beta.4 |
+|---|---|---|
+| Editor | Hovering or playing could show pieces of the panel at the wrong height: the paint copied the wrong rows of the picture | Every paint shows one complete frame at fixed coordinates. 1000 random partial repaints per scale at 100–200 % on Windows: no wrong pixel |
+| Top bar and preset menu | Approximated the 4 UI KIT | Drawn from the kit's own layout and reference: whole-pixel strokes, frosted glass, kit icons, 75° stamps, kit scroll order |
+| Pickers, settings, ⋯ menu | Windows popup menus for settings and ⋯ | One Ringo console style inside the plug-in, by mouse and by keyboard. An outside click only closes |
+| Thickness | A fixed low band lift | Four independently controlled bands that hold the attack and bring up the body (+1.9 dB body against onset on an isolated 180 Hz hit) |
+| Punch | +4.7 dB attack against tail at 100 % | +9.0 dB, level trimmed so it does not simply get louder |
+| Clarity | +1.3 dB of highs against mids at 100 % | +4.0 dB, restrained when the highs are already loud |
+| Colour | Odd harmonics only | Second and third harmonic together (H2 −22, H3 −23 dBc at 100 %), aliasing below −118 dBFS on the test tone, no loss in mono |
+| Metronomes | Short 3 ms ticks, one could swallow the other | 24 ms clicks with about 11 dB more energy, separate pitches for input and output, both always sound |
+
+## Your existing projects
+
+A project or user preset saved with an earlier build keeps **the beta.3 sound**, sample for sample. The display says
+BETA.3 SOUND. To use the new sound, open Settings (the gear) and choose *Sound: beta.4*; Revert goes back, and the other A/B slot
+is not touched. New instances and factory presets use the new sound.
+
+* beta.3 cannot read user presets saved by beta.4.
+* If a host restores only parameter values and not Ringo's saved state, Ringo cannot tell that the project is older
+  and uses the new sound.
+
+## Still open
+
+Listening approval, FL Studio, Cubase and PluginDoctor are pending. The installer is not digitally signed, so Windows
+may show a SmartScreen notice. Latency stays at 24 ms: shorter settings were tested and changed which hits were
+chosen in some dense patterns.
+
+---
+
 # Ringo 1.0.0-beta.3 · release notes
 
 Prerelease of Ringo 1.0.0 by 4 Audio. It replaces 1.0.0-beta.1 (owner-tested, 28f3bc5) and 1.0.0-beta.2 (b29de8b,

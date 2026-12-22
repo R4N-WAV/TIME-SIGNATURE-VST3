@@ -3,7 +3,8 @@
 Windows x64 VST3 rhythmic processor, **1.0.0-beta.4** (numeric 1.0.0.4). Ringo re-cuts a drum loop into a new
 meter in real time: choose an output signature, hear where the downbeat moved, change the grouping by ear, audition
 a new pattern and add Character. Reported latency is 24 ms. Musical acceptance and FL Studio testing by the owner
-remain open; see [release notes](docs/RELEASE_NOTES.md) for what changed since beta.1 and beta.2.
+remain open; see [release notes](docs/RELEASE_NOTES.md) for what changed. Projects made with an earlier build keep the beta.3 sound until you
+choose the new one in Settings.
 
 ## First listen (two actions)
 
@@ -38,7 +39,7 @@ remain open; see [release notes](docs/RELEASE_NOTES.md) for what changed since b
   a cycle ruler with group starts and live position; status flags such as DENSE, PRIMING, RAISE VARIATION, LOCKED.
 * The top bar and Browser sheet follow the 4 UI KIT: presets ◀ ▶, preset window (search, All/Factory/User/★,
   categories, favourites, Save As, Rename, Delete, Show Folder; arrow keys audition without closing), Save, Revert,
-  A/B, Copy/Paste, settings (print clicks offline, preset folder), ⋯ (import .ringo, reset, version) and BYPASS.
+  A/B, Copy/Paste, settings (print clicks offline, preset folder, and the sound version of an older project), ⋯ (import .ringo, reset, version) and BYPASS.
   User presets live in `Documents\4 Audio\Ringo\Presets`, favourites in `%APPDATA%\4 Audio\Ringo`.
 
 ## Build and test
@@ -51,13 +52,14 @@ bash tools/dependencies.sh
 make -j2 test measure installer host
 ```
 
-`make test` runs the original engine assertions (tests/engine.cpp), the beta.3 acceptance gates (tests/beta3.cpp)
-and the geometry manifest check. `make probe` reproduces every measurement in the engineering data pack (old and
-new numbers are in docs/beta3). The installer is `dist/Ringo-1.0.0-beta.4-win-x64-setup.exe`; it installs the
+`make test` runs the original engine assertions (tests/engine.cpp), the beta.3 gates on the frozen sound (tests/beta3.cpp),
+the beta.4 gates (tests/beta4.cpp) and the geometry manifest check. `make listening` writes a blind listening pack. `make probe` reproduces every measurement in the engineering data pack (old
+numbers are in docs/beta3, beta.4 evidence in docs/beta4). The installer is `dist/Ringo-1.0.0-beta.4-win-x64-setup.exe`; it installs the
 standard bundle `Common Files\VST3\Ringo.vst3` and upgrades earlier builds in place. GitHub Actions builds on Linux,
 then installs on a Windows runner, checks file properties, runs `build/host.exe` against both the built and the
 installed binary (factory records, state, automation, editor interaction and captures at 100/125/150/200 %),
-runs Steinberg's official validator and uninstalls. Nothing is published.
+runs Steinberg's official validator and uninstalls. Separate jobs compare real window pixels, reopen the editor, drive
+every menu, damage saved state, render beta.3 projects through both builds and time the callback. Nothing is published.
 
 The version lives only in `src/Version.h`. Vendor **4 Audio**, category **Fx|Tools**, name **Ringo** and the class
 ID `34417564 52696E67 B12A41F3 AB5D1901` are unchanged.

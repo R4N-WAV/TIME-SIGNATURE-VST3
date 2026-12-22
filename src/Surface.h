@@ -159,10 +159,128 @@ class Outlines {
     std::unique_ptr<Gdiplus::Bitmap> scratch;
     std::map<wchar_t, Glyph> cache;
     float ascent = 0;
+    // The embedded TrueType file. Shapes come straight from its tables, so they are the designer's outlines and
+    // the same in every editor: GDI+ hands out slightly different ones each time a private font is loaded.
+    const uint8_t *file = nullptr;
+    size_t length = 0;
+    size_t cmap = 0, glyf = 0, loca = 0, hmtx = 0;
+    unsigned units = 0, metrics = 0, glyphs = 0;
+    bool wide = false;
+    unsigned u8(size_t p) const { return p < length ? file[p] : 0; }
+    unsigned u16(size_t p) const { return u8(p) << 8 | u8(p + 1); }
+    int s16(size_t p) const { return int16_t(u16(p)); }
+    size_t u32(size_t p) const { return size_t(u16(p)) << 16 | u16(p + 2); }
+    size_t table(const char *tag) const {
+        for (unsigned i = 0, n = u16(4); i < n; ++i)
+            if (12 + i * 16 + 16 <= length && !std::memcmp(file + 12 + i * 16, tag, 4))
+                return u32(12 + i * 16 + 8);
+        return 0;
+    }
+    unsigned index(wchar_t c) const { // cmap format 4; 0 = not in this font
+        unsigned n = u16(cmap + 6);
+        for (unsigned i = 0; i < n; i += 2) {
+            size_t end = cmap + 14 + i, start = end + n + 2, delta = start + n, range = delta + n;
+            if (unsigned(c) > u16(end))
+                continue;
+            if (unsigned(c) < u16(start))
+                return 0;
+            if (!u16(range))
+                return (c + u16(delta)) & 0xFFFF;
+            unsigned g = u16(range + u16(range) + 2 * (c - u16(start)));
+            return g ? (g + u16(delta)) & 0xFFFF : 0;
+        }
+        return 0;
+    }
+    void outline(Gdiplus::GraphicsPath &path, unsigned g, float dx, float dy, int depth = 0) const {
+        if (g >= glyphs || depth > 4)
+            return;
+        size_t a = wide ? u32(loca + g * 4) : u16(loca + g * 2) * 2, b = wide ? u32(loca + g * 4 + 4) : u16(loca + g * 2 + 2) * 2;
+        if (b <= a || glyf + b > length)
+            return;
+        size_t p = glyf + a;
+        int contours = s16(p);
+        p += 10;
+        if (contours < 0) { // composite: accents and the like, by plain offsets
+            for (unsigned flags = 32; flags & 32;) {
+                flags = u16(p);
+                unsigned part = u16(p + 2);
+                int x = flags & 1 ? s16(p + 4) : int8_t(u8(p + 4)), y = flags & 1 ? s16(p + 6) : int8_t(u8(p + 5));
+                p += (flags & 1 ? 8 : 6) + (flags & 8 ? 2 : flags & 64 ? 4 : flags & 128 ? 8 : 0);
+                outline(path, part, dx + x, dy + y, depth + 1);
+            }
+            return;
+        }
+        std::vector<unsigned> ends;
+        for (int i = 0; i < contours; ++i, p += 2)
+            ends.push_back(u16(p));
+        p += 2 + u16(p);
+        size_t count = ends.empty() ? 0 : ends.back() + 1;
+        std::vector<uint8_t> flag;
+        while (flag.size() < count && p < length) {
+            uint8_t f = uint8_t(u8(p++));
+            for (unsigned k = f & 8 ? u8(p++) + 1 : 1; k-- && flag.size() < count;)
+                flag.push_back(f);
+        }
+        flag.resize(count);
+        std::vector<Gdiplus::PointF> at(count);
+        for (int axis = 0; axis < 2; ++axis) {
+            int v = 0, small = axis ? 4 : 2, same = axis ? 32 : 16;
+            for (size_t i = 0; i < count; ++i) {
+                if (flag[i] & small)
+                    v += flag[i] & same ? int(u8(p)) : -int(u8(p)), ++p;
+                else if (!(flag[i] & same))
+                    v += s16(p), p += 2;
+                (axis ? at[i].Y : at[i].X) = axis ? -(v + dy) * 1000 / units : (v + dx) * 1000 / units;
+            }
+        }
+        auto middle = [](Gdiplus::PointF a, Gdiplus::PointF b) { return Gdiplus::PointF((a.X + b.X) / 2, (a.Y + b.Y) / 2); };
+        for (size_t from = 0, k = 0; k < ends.size(); from = ends[k++] + 1) {
+            size_t n = ends[k] + 1 > from ? ends[k] + 1 - from : 0;
+            if (n < 2)
+                continue;
+            size_t first = 0;
+            while (first < n && !(flag[from + first] & 1))
+                ++first;
+            bool none = first == n; // only curve points: start half way between two of them
+            Gdiplus::PointF start = none ? middle(at[from], at[from + n - 1]) : at[from + first], pen = start, bend;
+            bool bent = false;
+            auto line = [&](Gdiplus::PointF to) {
+                if (bent)
+                    path.AddBezier(pen, {pen.X + (bend.X - pen.X) * 2 / 3, pen.Y + (bend.Y - pen.Y) * 2 / 3},
+                                   {to.X + (bend.X - to.X) * 2 / 3, to.Y + (bend.Y - to.Y) * 2 / 3}, to);
+                else
+                    path.AddLine(pen, to);
+                pen = to, bent = false;
+            };
+            path.StartFigure();
+            for (size_t i = none ? 0 : 1; i < n; ++i) {
+                size_t q = from + (none ? i : (first + i) % n);
+                if (flag[q] & 1)
+                    line(at[q]);
+                else {
+                    if (bent)
+                        line(middle(bend, at[q]));
+                    bend = at[q], bent = true;
+                }
+            }
+            line(start);
+            path.CloseFigure();
+        }
+    }
 
   public:
-    void use(Gdiplus::FontFamily *f) {
-        family = f;
+    void use(Gdiplus::FontFamily *f, const void *data = nullptr, size_t size = 0) {
+        family = f, file = (const uint8_t *)data, length = size;
+        if (file) {
+            size_t head = table("head"), hhea = table("hhea"), maxp = table("maxp"), map = table("cmap");
+            glyf = table("glyf"), loca = table("loca"), hmtx = table("hmtx"), cmap = 0;
+            for (unsigned i = 0, n = u16(map + 2); map && i < n; ++i)
+                if (size_t t = map + u32(map + 4 + i * 8 + 4); u16(t) == 4)
+                    cmap = t;
+            units = u16(head + 18), wide = u16(head + 50) != 0, metrics = u16(hhea + 34), glyphs = u16(maxp + 4);
+            if (!head || !hhea || !maxp || !cmap || !glyf || !loca || !hmtx || !units || !metrics)
+                file = nullptr;
+        }
         if (!f)
             return;
         face = std::make_unique<Gdiplus::Font>(f, 1000.f, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
@@ -174,6 +292,13 @@ class Outlines {
         if (it != cache.end())
             return it->second;
         Glyph g;
+        if (unsigned k = file ? index(c) : 0) {
+            g.advance = u16(hmtx + std::min(k, metrics - 1) * 4) * 1000.f / units;
+            g.path = std::make_unique<Gdiplus::GraphicsPath>(Gdiplus::FillModeWinding);
+            outline(*g.path, k, 0, 0);
+            return cache.emplace(c, std::move(g)).first->second;
+        }
+        // A letter the embedded font does not have (a preset named in another script): let Windows find it.
         Gdiplus::StringFormat sf(Gdiplus::StringFormat::GenericTypographic());
         sf.SetFormatFlags(sf.GetFormatFlags() | Gdiplus::StringFormatFlagsMeasureTrailingSpaces);
         Gdiplus::Graphics m(scratch.get());
@@ -186,6 +311,6 @@ class Outlines {
         return cache.emplace(c, std::move(g)).first->second;
     }
     explicit operator bool() const { return family != nullptr; }
-    void clear() { cache.clear(), face.reset(), scratch.reset(), family = nullptr; }
+    void clear() { cache.clear(), face.reset(), scratch.reset(), family = nullptr, file = nullptr; }
 };
 } // namespace ringo
