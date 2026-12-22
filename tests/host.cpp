@@ -110,7 +110,7 @@ int main(int argc, char **argv) {
                HIWORD(fixed->dwFileVersionMS), LOWORD(fixed->dwFileVersionMS), HIWORD(fixed->dwFileVersionLS),
                LOWORD(fixed->dwFileVersionLS));
         CHECK(std::wstring_view(company) == L"4 Audio" && std::wstring_view(product) == RINGO_VERSION_W);
-        CHECK(fixed->dwFileVersionMS == 0x00010000 && fixed->dwFileVersionLS == 0x00000003);
+        CHECK(fixed->dwFileVersionMS == 0x00010000 && fixed->dwFileVersionLS == 0x00000004);
     }
     auto init = (bool (*)())GetProcAddress(h, "InitDll");
     CHECK(init && init());
@@ -486,8 +486,8 @@ int main(int argc, char **argv) {
     RECT rc;
     GetClientRect(child, &rc);
     {
-        int px = std::max(10, std::min(626 - 235, 960 - 10 - 470));
-        click(px + 16 + 41, 50 + 36 + 30 + 12);
+        int px = 626 - 235;
+        click(px + 16 + 41, 54 + 36 + 30 + 12);
     }
     CHECK(std::abs(P(OutN) - 6. / 31) < 1e-9 && std::abs(P(OutD) - 7. / 31) < 1e-9);
     stage = "character";

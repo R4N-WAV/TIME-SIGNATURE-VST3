@@ -1,6 +1,7 @@
 #include "Plugin.h"
 #include "public.sdk/source/main/pluginfactory.h"
 #include "pluginterfaces/base/ustring.h"
+#include <algorithm>
 #include <cstdio>
 #include <cwchar>
 #include <xmmintrin.h>
@@ -65,6 +66,7 @@ tresult Plugin::initialize(FUnknown *ctx) {
         param[i] = normal(i, specs[i].initial);
     }
     timeline = seen = snapshot();
+    live.publish(Live{});
     return kResultOk;
 }
 tresult Plugin::setupProcessing(ProcessSetup &s) {
@@ -82,7 +84,9 @@ tresult Plugin::setBusArrangements(SpeakerArrangement *in, int32 ni, SpeakerArra
     return SingleComponentEffect::setBusArrangements(in, ni, out, no);
 }
 // State: legacy magic + 25 doubles (read by every earlier build), then an optional versioned
-// extension with the instance session (A/B slots, preset identity, names, view and bank).
+// extension with the instance session (A/B slots, preset identity, names, view and bank), then the sound
+// revisions: "R4RV", uint32 length 4, four bytes A current, A saved, B current, B saved (0 = beta.3, 1 = beta.4).
+// Earlier builds stop reading before that tail. A project without it was made with the beta.3 sound.
 namespace {
 template <class T> bool put(IBStream *s, const T &x) {
     int32 n = 0;
@@ -102,6 +106,7 @@ tresult Plugin::getState(IBStream *s) {
         return kResultFalse;
     Session copy = session;
     copy.slot[copy.active].values = v;
+    copy.slot[copy.active].revision = revision.load();
     if (!put(s, ext) || !put(s, version) || !put(s, copy.active) || !put(s, copy.bank) || !put(s, copy.view))
         return kResultFalse;
     for (auto &slot : copy.slot) {
@@ -111,7 +116,10 @@ tresult Plugin::getState(IBStream *s) {
         if (!put(s, slot.values) || !put(s, slot.saved) || !put(s, slot.preset) || !put(s, name))
             return kResultFalse;
     }
-    return kResultOk;
+    uint32 length = 4;
+    uint8 codes[] = {uint8(copy.slot[0].revision), uint8(copy.slot[0].savedRevision), uint8(copy.slot[1].revision),
+                     uint8(copy.slot[1].savedRevision)};
+    return put(s, kRevisionTag) && put(s, length) && put(s, codes) ? kResultOk : kResultFalse;
 }
 tresult Plugin::setState(IBStream *s) {
     if (!s)
@@ -137,7 +145,18 @@ tresult Plugin::setState(IBStream *s) {
             slot.name[63] = 0;
         }
         if (ok) {
-            t.hasCopy = session.hasCopy, t.clip = session.clip;
+            t.hasCopy = session.hasCopy, t.clip = session.clip, t.clipRevision = session.clipRevision;
+            for (auto &slot : t.slot)
+                slot.revision = slot.savedRevision = 0; // until the tail says otherwise
+            char tag[4]{};
+            if (get(s, tag) && std::memcmp(tag, kRevisionTag, 4) == 0) {
+                uint32 length = 0;
+                uint8 codes[4]{};
+                if (!get(s, length) || length != 4 || !get(s, codes) || *std::max_element(codes, codes + 4) > 1)
+                    return kResultFalse; // damaged: nothing has been changed yet
+                t.slot[0].revision = codes[0], t.slot[0].savedRevision = codes[1];
+                t.slot[1].revision = codes[2], t.slot[1].savedRevision = codes[3];
+            }
             next = t, extended = true;
         }
     }
@@ -146,10 +165,12 @@ tresult Plugin::setState(IBStream *s) {
         next.slot[next.active].values = v;
         next.slot[next.active].saved = v;
         next.slot[next.active].preset = -1;
+        next.slot[next.active].revision = next.slot[next.active].savedRevision = 0;
         wcscpy(next.slot[next.active].name, L"Project");
     }
     next.slot[next.active].values = v;
     session = next;
+    revision = next.slot[next.active].revision;
     for (int i = 0; i < Count; i++)
         param[i] = v[i];
     return kResultOk;
@@ -264,9 +285,10 @@ tresult Plugin::process(ProcessData &d) {
     auto saved = _mm_getcsr();
     _mm_setcsr(saved | 0x8040);
     bool offline = d.processMode == kOffline;
+    int sound = revision.load(std::memory_order_relaxed);
     Settings p;
     auto refresh = [&] {
-        p = decode(timeline, host, offline);
+        p = decode(timeline, host, offline, sound);
         if (host && timeline[Sync] >= .5 && c && (c->state & ProcessContext::kBarPositionValid) &&
             std::isfinite(c->barPositionMusic)) {
             double I = p.in.beats();
@@ -309,7 +331,7 @@ tresult Plugin::process(ProcessData &d) {
             mark |= dsp.cut;
             if (++scopeCounter >= scopeStride) {
                 auto k = cursor.load(std::memory_order_relaxed);
-                auto &point = scope[k % 2048];
+                auto &point = scope[k % kScope];
                 point.in.store(maxIn, std::memory_order_relaxed);
                 point.out.store(maxOut, std::memory_order_relaxed);
                 point.cut.store(mark, std::memory_order_relaxed);
@@ -325,21 +347,18 @@ tresult Plugin::process(ProcessData &d) {
     for (int j = 0; j < count; ++j)
         param[lanes[j].id].store(timeline[lanes[j].id], std::memory_order_relaxed);
     seen = snapshot();
-    // Publish one coherent summary for the editor.
-    live.inN = p.in.n, live.inD = p.in.d, live.outN = p.out.n, live.outD = p.out.d;
-    live.fit = p.fit;
-    live.cells = grid.cells, live.cuts = grid.cuts, live.groups = grid.groups;
-    live.neutral = grid.neutral;
-    live.bpm = float(bpm);
-    live.barSeconds = float(grid.bar * 60 / bpm);
-    live.progress = float(dsp.cyclePosition);
-    live.pulse = clamp(int(dsp.cyclePosition * grid.n), 0, grid.n - 1);
-    live.cell = dsp.current;
-    live.seed = dsp.activeSeed;
-    live.dense = dsp.dense, live.limited = dsp.limited;
-    live.hostMeter = host != 0;
-    live.playing = play;
-    cycle.store(dsp.cycle, std::memory_order_relaxed);
+    Live now;
+    now.inN = p.in.n, now.inD = p.in.d, now.outN = p.out.n, now.outD = p.out.d;
+    now.fit = p.fit, now.neutral = grid.neutral;
+    now.cells = grid.cells, now.cuts = grid.cuts, now.groups = grid.groups;
+    now.bpm = float(bpm), now.barSeconds = float(grid.bar * 60 / bpm);
+    now.progress = float(dsp.cyclePosition);
+    now.pulse = clamp(int(dsp.cyclePosition * grid.n), 0, grid.n - 1);
+    now.cell = dsp.current, now.seed = dsp.activeSeed, now.cycle = dsp.cycle, now.faults = dsp.faults;
+    now.dense = dsp.dense, now.limited = dsp.limited;
+    now.hostMeter = uint32_t(host), now.playing = play, now.revision = uint32_t(sound);
+    now.cursor = cursor.load(std::memory_order_relaxed);
+    live.publish(now);
     _mm_setcsr(saved);
     return kResultOk;
 }

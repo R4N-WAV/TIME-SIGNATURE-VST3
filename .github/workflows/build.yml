@@ -11,12 +11,22 @@ jobs:
           apt-get update -qq
           apt-get install -y --no-install-recommends git ca-certificates curl unzip make g++ g++-mingw-w64-x86-64-posix nsis python3
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - run: bash tools/dependencies.sh
-      - run: make -j2 test measure installer host
+      - name: Build the beta.3 installer owners upgrade from
+        run: |
+          git config --global --add safe.directory "$PWD"
+          git worktree add build/beta3-source 2c9b5443c7f12c33d8ac95da2d4cf689734a21c3
+          mkdir -p build/beta3-source/build
+          find build -mindepth 1 -maxdepth 1 ! -name beta3-source -exec cp -r {} build/beta3-source/build/ \;
+          make -C build/beta3-source -j4 installer
+          mkdir -p build/beta3 && cp build/beta3-source/dist/*.exe build/beta3-source/build/Ringo.vst3 build/beta3/
+      - run: make -j4 test measure installer host present
       - name: Version surfaces agree
         run: |
           v=$(make -s version | cut -d' ' -f1)
-          test "$v" = 1.0.0-beta.3
+          test "$v" = 1.0.0-beta.4
           test -f "dist/Ringo-$v-win-x64-setup.exe"
           grep -q "$v" README.md
       - uses: actions/upload-artifact@v4
@@ -25,7 +35,9 @@ jobs:
           path: |
             dist/*.exe
             build/host.exe
+            build/present.exe
             build/Ringo.vst3
+            build/beta3/*
       - uses: actions/upload-artifact@v4
         with:
           name: Ringo-symbols
@@ -41,18 +53,26 @@ jobs:
       - name: Install, check vendor and run the VST3 host on the built and the installed binary
         shell: pwsh
         run: |
+          $dll = "$env:CommonProgramFiles\VST3\Ringo.vst3\Contents\x86_64-win\Ringo.vst3"
+          $old = Get-Item build/beta3/*-setup.exe
+          $result = Start-Process $old.FullName -ArgumentList '/S' -PassThru -Wait
+          if ($result.ExitCode -ne 0) { throw "beta.3 installer failed" }
+          "Upgrading from $((Get-Item $dll).VersionInfo.ProductVersion)"
           $setup = Get-Item dist/*-setup.exe
           "Installer: $($setup.Name)"
           $result = Start-Process $setup.FullName -ArgumentList '/S' -PassThru -Wait
           if ($result.ExitCode -ne 0) { throw "Installer failed" }
-          $dll = "$env:CommonProgramFiles\VST3\Ringo.vst3\Contents\x86_64-win\Ringo.vst3"
           $hash = (Get-FileHash $dll).Hash
           "Installed $dll SHA256 $hash"
           if ($hash -ne (Get-FileHash build/Ringo.vst3).Hash) { throw "Installed VST3 differs" }
           $vi = (Get-Item $dll).VersionInfo
           "CompanyName=$($vi.CompanyName) ProductName=$($vi.ProductName) ProductVersion=$($vi.ProductVersion) FileVersion=$($vi.FileVersionRaw)"
-          if ($vi.CompanyName -ne '4 Audio' -or $vi.ProductVersion -ne '1.0.0-beta.3') { throw "Windows file properties" }
+          $entries = @(Get-ChildItem -Recurse "$env:CommonProgramFiles\VST3" -Filter Ringo*.vst3 -File)
+          if ($entries.Count -ne 1) { throw "Expected one installed Ringo, found $($entries.Count)" }
+          if ($vi.CompanyName -ne '4 Audio' -or $vi.ProductVersion -ne '1.0.0-beta.4') { throw "Windows file properties" }
           Set-Location build
+          ./present.exe | Tee-Object -FilePath present.log
+          if ($LASTEXITCODE -ne 0) { throw "section presentation misplaced pixels" }
           ./host.exe | Tee-Object -FilePath host-built.log
           if ($LASTEXITCODE -ne 0) { throw "VST3 host failed on the built binary" }
           New-Item -ItemType Directory -Force captures | Out-Null

@@ -1,6 +1,6 @@
 # Ringo · 4 Audio
 
-Windows x64 VST3 rhythmic processor, **1.0.0-beta.3** (numeric 1.0.0.3). Ringo re-cuts a drum loop into a new
+Windows x64 VST3 rhythmic processor, **1.0.0-beta.4** (numeric 1.0.0.4). Ringo re-cuts a drum loop into a new
 meter in real time: choose an output signature, hear where the downbeat moved, change the grouping by ear, audition
 a new pattern and add Character. Reported latency is 24 ms. Musical acceptance and FL Studio testing by the owner
 remain open; see [release notes](docs/RELEASE_NOTES.md) for what changed since beta.1 and beta.2.
@@ -53,7 +53,7 @@ make -j2 test measure installer host
 
 `make test` runs the original engine assertions (tests/engine.cpp), the beta.3 acceptance gates (tests/beta3.cpp)
 and the geometry manifest check. `make probe` reproduces every measurement in the engineering data pack (old and
-new numbers are in docs/beta3). The installer is `dist/Ringo-1.0.0-beta.3-win-x64-setup.exe`; it installs the
+new numbers are in docs/beta3). The installer is `dist/Ringo-1.0.0-beta.4-win-x64-setup.exe`; it installs the
 standard bundle `Common Files\VST3\Ringo.vst3` and upgrades earlier builds in place. GitHub Actions builds on Linux,
 then installs on a Windows runner, checks file properties, runs `build/host.exe` against both the built and the
 installed binary (factory records, state, automation, editor interaction and captures at 100/125/150/200 %),

@@ -12,18 +12,23 @@ SOURCES=$(addprefix pluginterfaces/base/,coreiids funknown ustring conststringta
  public.sdk/source/common/commoniids public.sdk/source/common/pluginview public.sdk/source/main/pluginfactory public.sdk/source/main/dllmain
 OBJ=$(addprefix $(W)/obj/,$(addsuffix .o,$(SOURCES)))
 ASSETS=$(wildcard assets/studio/*.png assets/fonts/*.ttf) assets/Expanded.ttf assets/brand/4_black.png
-.PHONY: plugin host test installer studio measure probe study latency present sdk version
+.PHONY: plugin host test test-engine test-beta3 test-beta4 test-layout installer studio measure probe study latency present sdk version
 sdk: $(OBJ)
 $(W)/obj/%.o: $(W)/%.cpp
 	@mkdir -p $(@D)
 	@$(CCW) $(FLAGS) -c $< -o $@
-test:
+# Independent parts, so `make -j4 test` runs them side by side.
+test: test-engine test-beta3 test-beta4 test-layout
+test-engine:
 	g++ -std=c++20 -O3 -Wall -Wextra tests/engine.cpp -o $(W)/check
 	$(W)/check
+test-beta3:
 	g++ -std=c++20 -O2 -Wall -Wextra tests/beta3.cpp -o $(W)/beta3
 	$(W)/beta3
+test-beta4:
 	g++ -std=c++20 -O2 -Wall -Wextra tests/beta4.cpp -o $(W)/beta4
 	$(W)/beta4
+test-layout:
 	python3 tests/layout.py --manifest
 probe:
 	g++ -std=c++20 -O3 tests/probe.cpp -o $(W)/probe
@@ -37,7 +42,7 @@ $(W)/resources.o: src/resources.rc src/Version.h $(ASSETS)
 	$(CROSS)windres --preprocessor=$(CROSS)gcc-posix --preprocessor-arg=-E --preprocessor-arg=-xc -Isrc -i $< -o $@
 host: $(OBJ) $(W)/obj/public.sdk/source/vst/hosting/parameterchanges.o $(W)/obj/public.sdk/source/common/memorystream.o
 	$(CCW) $(FLAGS) -Isrc -static tests/host.cpp $(filter %iids.o %funknown.o %memorystream.o %parameterchanges.o,$^) -o $(W)/host.exe -lole32 -lgdi32 -lversion
-$(W)/Editor.o: src/Presets.h src/Layout.h assets/studio/BarLayout.h assets/studio/TopBarTokens.h assets/studio/PresetMenuTokens.h
+$(W)/Editor.o: src/Presets.h src/Layout.h assets/studio/BarLayout.h assets/studio/TopBarTokens.h assets/studio/PresetMenuTokens.h src/Surface.h
 src/Layout.h assets/studio/face.json: tools/manifest.py
 	python3 tools/manifest.py
 studio:

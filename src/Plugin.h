@@ -8,6 +8,7 @@
 #include <atomic>
 #include <cstring>
 #include <string>
+#include <type_traits>
 namespace ringo {
 using namespace Steinberg;
 using namespace Steinberg::Vst;
@@ -97,8 +98,9 @@ inline double chopCanonical(int index) { return clamp(index, 0, 3) / 3.0; }
 inline uint32_t groupMask(const Values &v) {
     return uint32_t(plain(v, GroupsLo)) | (uint32_t(plain(v, GroupsHi)) << 16);
 }
-inline Settings decode(const Values &v, int host, bool offline) {
+inline Settings decode(const Values &v, int host, bool offline, int revision = 1) {
     Settings p;
+    p.revision = revision;
     p.in = {plain(v, InN), plain(v, InD)};
     p.out = {plain(v, OutN), plain(v, OutD)};
     if (host && v[Sync] >= .5)
@@ -131,21 +133,56 @@ struct Slot {
     Values values = defaults(), saved = defaults();
     int preset = 0;           // factory index, or −1 for a user or imported preset
     wchar_t name[64] = L"Init";
+    // Sound revision: 0 = beta.3 Character and clicks, 1 = beta.4. Not a parameter, stored beside the values.
+    int revision = 1, savedRevision = 1;
 };
 struct Session {
     Slot slot[2];
     int active = 0, bank = 0, view = 0;
     Values clip{};
+    int clipRevision = 1;
     bool hasCopy = false;
 };
-// Coherent readback from the audio thread for the editor (relaxed atomics, no locks).
+// Coherent readback from the audio thread for the editor: one block's worth of facts, published together.
 struct Live {
-    std::atomic<int> inN{4}, inD{4}, outN{4}, outD{4}, pulse{0}, cell{0}, cells{4}, cuts{1}, planCount{0};
-    std::atomic<int> eligible{0};
-    std::atomic<uint32_t> groups{5}, seed{1};
-    std::atomic<float> progress{0}, bpm{120}, barSeconds{2};
-    std::atomic<bool> fit{false}, dense{false}, limited{false}, neutral{true}, oneSource{false};
-    std::atomic<bool> hostMeter{false}, playing{false};
+    int inN = 4, inD = 4, outN = 4, outD = 4, pulse = 0, cell = 0, cells = 4, cuts = 1;
+    uint32_t groups = 5, seed = 1, cycle = 0, faults = 0;
+    float progress = 0, bpm = 120, barSeconds = 2;
+    uint32_t fit = 0, dense = 0, limited = 0, neutral = 1, hostMeter = 0, playing = 0, revision = 1;
+    uint32_t cursor = 0; // trace position belonging to this block
+};
+// Sequence counter around plain words. The writer never waits; a reader that keeps losing the race keeps its
+// previous snapshot instead of mixing two blocks.
+template <class T> class Published {
+    static_assert(std::is_trivially_copyable_v<T> && sizeof(T) % 4 == 0);
+    std::atomic<uint32_t> sequence{0}, words[sizeof(T) / 4]{};
+
+  public:
+    void publish(const T &x) {
+        uint32_t raw[sizeof(T) / 4];
+        std::memcpy(raw, &x, sizeof x);
+        uint32_t s = sequence.load(std::memory_order_relaxed);
+        sequence.store(s + 1, std::memory_order_relaxed);
+        std::atomic_thread_fence(std::memory_order_release);
+        for (size_t i = 0; i < std::size(raw); ++i)
+            words[i].store(raw[i], std::memory_order_relaxed);
+        sequence.store(s + 2, std::memory_order_release);
+    }
+    bool read(T &out) const {
+        for (int attempt = 0; attempt < 16; ++attempt) {
+            uint32_t s = sequence.load(std::memory_order_acquire), raw[sizeof(T) / 4];
+            if (s & 1)
+                continue;
+            for (size_t i = 0; i < std::size(raw); ++i)
+                raw[i] = words[i].load(std::memory_order_relaxed);
+            std::atomic_thread_fence(std::memory_order_acquire);
+            if (sequence.load(std::memory_order_relaxed) == s) {
+                std::memcpy(&out, raw, sizeof out);
+                return true;
+            }
+        }
+        return false;
+    }
 };
 class Plugin final : public SingleComponentEffect {
     Engine dsp;
@@ -161,14 +198,16 @@ class Plugin final : public SingleComponentEffect {
 
   public:
     Session session;
-    Live live;
-    std::atomic<uint32_t> cycle{0};
+    Published<Live> live;
+    std::atomic<int> revision{1}; // sound of the active slot
     std::atomic<int> hostMeter{0};
     struct Trace {
         std::atomic<float> in{0}, out{0};
         std::atomic<bool> cut{false};
     };
-    Trace scope[2048];
+    // The editor shows at most 1992 points; twice that keeps the writer out of the part being copied.
+    static constexpr unsigned kScope = 4096;
+    Trace scope[kScope];
     std::atomic<unsigned> cursor{0};
     Values snapshot() const {
         Values v;
@@ -208,5 +247,6 @@ class Plugin final : public SingleComponentEffect {
     IPlugView *PLUGIN_API createView(FIDString type) override;
     // Exposed for tests: the state blob's legacy part and versioned extension.
     static constexpr uint32 kMagic = 0x524e4701, kExtension = 0x524e4733; // "RNG\1", "RNG3"
+    static constexpr char kRevisionTag[4] = {'R', '4', 'R', 'V'};
 };
 } // namespace ringo

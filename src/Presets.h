@@ -81,21 +81,37 @@ inline int categoryOf(int n) {
             return c;
     return 5;
 }
-// User preset file: "RNGP", version 1, 25 doubles. Legacy .ringo files are the raw 200-byte snapshot.
-constexpr uint32_t kPresetMagic = 0x504e4752, kPresetVersion = 1;
-inline bool decodePreset(const unsigned char *data, size_t size, Values &out) {
+// User preset file. Version 2 is "RNGP", uint32 2, 25 doubles and one sound revision byte: 209 bytes.
+// Version 1 (208 bytes) and the older raw 200-byte snapshot carry no revision and keep the beta.3 sound.
+// Builds up to beta.3 do not read version 2.
+constexpr uint32_t kPresetMagic = 0x504e4752, kPresetVersion = 2;
+constexpr size_t kPresetSize = 8 + sizeof(Values) + 1;
+inline bool decodePreset(const unsigned char *data, size_t size, Values &out, int &revision) {
+    auto header = [&](uint32_t version) {
+        return size >= 8 && std::memcmp(data, &kPresetMagic, 4) == 0 && std::memcmp(data + 4, &version, 4) == 0;
+    };
     Values v;
+    int r = 0;
     if (size == sizeof(Values))
         std::memcpy(v.data(), data, sizeof v);
-    else if (size == 8 + sizeof(Values) && std::memcmp(data, &kPresetMagic, 4) == 0 &&
-             std::memcmp(data + 4, &kPresetVersion, 4) == 0)
+    else if (size == 8 + sizeof(Values) && header(1))
         std::memcpy(v.data(), data + 8, sizeof v);
+    else if (size == kPresetSize && header(2) && data[size - 1] <= 1)
+        std::memcpy(v.data(), data + 8, sizeof v), r = data[size - 1];
     else
         return false;
     if (!validValues(v))
         return false;
-    out = v;
+    out = v, revision = r;
     return true;
+}
+inline std::array<unsigned char, kPresetSize> encodePreset(const Values &v, int revision) {
+    std::array<unsigned char, kPresetSize> b{};
+    std::memcpy(b.data(), &kPresetMagic, 4);
+    std::memcpy(b.data() + 4, &kPresetVersion, 4);
+    std::memcpy(b.data() + 8, v.data(), sizeof v);
+    b.back() = (unsigned char)(revision ? 1 : 0);
+    return b;
 }
 inline Values recipe(int n) {
     auto &f = factory[n];
